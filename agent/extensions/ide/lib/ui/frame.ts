@@ -1,18 +1,7 @@
 import type { Theme } from "@earendil-works/pi-coding-agent";
 import { ensureWidth } from "../../../../shared/format/ansi-text";
-export const BOX = {
-  topLeft: "╭",
-  topRight: "╮",
-  bottomLeft: "╰",
-  bottomRight: "╯",
-  horizontal: "─",
-  vertical: "│",
-  teeLeft: "├",
-  teeRight: "┤",
-  teeDown: "┬",
-  teeUp: "┴",
-  cross: "┼",
-} as const;
+import { BOX } from "../../../../shared/rendering/box";
+
 export function borderedLine(
   theme: Theme,
   content: string,

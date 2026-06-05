@@ -1,6 +1,6 @@
-import { fuzzyMatch } from "../../../shared/fuzzy.js";
+import { fuzzyMatch } from "../../../shared/matching/fuzzy.js";
 import type { Theme } from "@earendil-works/pi-coding-agent";
-import { matchesKey, type TUI } from "@earendil-works/pi-tui";
+import { matchesKey, type KeyId, type TUI } from "@earendil-works/pi-tui";
 import { renderHistoryPage } from "./renderer";
 import type { HistoryEntry, HistoryFilter } from "../types";
 
@@ -8,22 +8,6 @@ const HISTORY_FILTERS: HistoryFilter[] = [
   { name: "Messages", type: "message" },
   { name: "Commands", type: "command" },
 ];
-
-const keyHandlers: Record<string, (self: HistorySearchComponent) => void> = {
-  escape: (self) => self.handleEscape(),
-  enter: (self) => self.handleEnter(),
-  pageUp: (self) => self.handlePageUp(),
-  pageDown: (self) => self.handlePageDown(),
-  home: (self) => self.handleHome(),
-  end: (self) => self.handleEnd(),
-  up: (self) => self.handleUp(),
-  down: (self) => self.handleDown(),
-  "ctrl+/": (self) => self.cycleFilter(1),
-  backspace: (self) => self.handleBackspace(),
-  delete: (self) => self.handleBackspace(),
-};
-
-const allKeys = Object.keys(keyHandlers);
 
 export class HistorySearchComponent {
   private allHistory: HistoryEntry[];
@@ -54,11 +38,46 @@ export class HistorySearchComponent {
   }
 
   private tryHandleKey(data: string): boolean {
-    for (const key of allKeys) {
-      if (matchesKey(data, key as import("@earendil-works/pi-tui").KeyId)) {
-        keyHandlers[key](this);
-        return true;
-      }
+    const is = (key: KeyId): boolean => matchesKey(data, key);
+    if (is("escape")) {
+      this.handleEscape();
+      return true;
+    }
+    if (is("enter")) {
+      this.handleEnter();
+      return true;
+    }
+    if (is("pageUp")) {
+      this.handlePageUp();
+      return true;
+    }
+    if (is("pageDown")) {
+      this.handlePageDown();
+      return true;
+    }
+    if (is("home")) {
+      this.handleHome();
+      return true;
+    }
+    if (is("end")) {
+      this.handleEnd();
+      return true;
+    }
+    if (is("up")) {
+      this.handleUp();
+      return true;
+    }
+    if (is("down")) {
+      this.handleDown();
+      return true;
+    }
+    if (is("ctrl+/")) {
+      this.cycleFilter(1);
+      return true;
+    }
+    if (is("backspace") || is("delete")) {
+      this.handleBackspace();
+      return true;
     }
     return false;
   }

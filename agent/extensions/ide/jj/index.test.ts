@@ -29,7 +29,7 @@ describe("jj module", () => {
 
     describe("when sanitizing text that becomes empty", () => {
       it("then returns fallback description", () => {
-        const result = sanitizeDescription("feat fix docs");
+        const result = sanitizeDescription("✨\t🎉");
         expect(result).toBe("(no description)");
       });
     });
@@ -116,7 +116,7 @@ describe("jj module", () => {
       it("then parses ids and sanitizes descriptions", async () => {
         execMock.mockResolvedValue({
           code: 0,
-          stdout: "op1|refactor(ide): cleanup|extra\nop2|feat\n",
+          stdout: "op1|refactor(ide): cleanup|extra\nop2|✨\n",
           stderr: "",
         });
         const result = await loadOpLog(pi, "/repo", 10);

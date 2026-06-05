@@ -1,4 +1,4 @@
-export interface TextContentItem {
+interface TextContentItem {
   type: "text";
   text?: string;
 }

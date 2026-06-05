@@ -54,7 +54,7 @@ describe("workspace module", () => {
 
     describe("when description contains only unicode symbols", () => {
       it("then uses fallback description", () => {
-        const output = "ide-abc: znvxvkwopwql feat fix";
+        const output = "ide-abc: abc123 ✨🎉";
         const result = parseWorkspaceList(output);
 
         expect(result[0]?.description).toBe("(no description)");

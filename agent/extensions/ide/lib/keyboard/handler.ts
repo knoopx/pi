@@ -21,7 +21,7 @@ interface NavigationState {
   pageSize?: number;
 }
 
-export interface KeyboardHandlerConfig<TContext = void> {
+interface KeyboardHandlerConfig<TContext = void> {
   bindings?: KeyBinding<TContext>[];
   navigation?: () => NavigationState;
   onNavigate?: (newIndex: number) => void;

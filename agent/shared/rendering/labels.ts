@@ -7,7 +7,3 @@ export function stateDot(
 ): string {
   return state === "off" || state === "inactive" || state === false ? "○" : "●";
 }
-
-export function countLabel(n: number | string, noun: string): string {
-  return `${n} ${noun}(s)`;
-}

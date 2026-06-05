@@ -35,7 +35,7 @@ import { openEditor } from "../../lib/open-editor";
 
 const REFRESH_INTERVAL_MS = 2000;
 
-export interface ChangesComponentOptions {
+interface ChangesComponentOptions {
   init: Parameters<NonNullable<ChangesComponentFactory>>[0];
   finish: () => void;
   onInsert?: (text: string) => void;

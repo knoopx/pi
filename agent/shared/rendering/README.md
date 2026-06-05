@@ -17,6 +17,7 @@ Pretty-prints nested objects/arrays/tables.
 - Header/text: `dotJoin`, `stateDot`, `countLabel`
 - Tables: `table`
 - Text wrapping: `wrapPlain`
+- Box-drawing characters: `BOX`
 
 ## Notes
 

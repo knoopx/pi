@@ -7,7 +7,7 @@ import type {
   ModelRegistry,
 } from "@earendil-works/pi-coding-agent";
 import setupExtension from "./index";
-import { fuzzyMatch } from "../../shared/fuzzy.js";
+import { fuzzyMatch } from "../../shared/matching/fuzzy.js";
 import type { MockExtensionAPI } from "../../shared/testing/test-factories";
 import { createMockExtensionAPI } from "../../shared/testing/test-factories";
 
