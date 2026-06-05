@@ -1,10 +1,9 @@
 {
-  "lastChangelogVersion": "0.78.1",
+  "lastChangelogVersion": "1.7.0",
   "defaultProvider": "local",
-  "defaultModel": "Qwen3.6-27B",
-  "theme": "custom",
+  "theme": "nix-defaults",
   "hideThinkingBlock": false,
-  "defaultThinkingLevel": "high",
+  "defaultThinkingLevel": "xhigh",
   "branchSummary": {
     "skipPrompt": true
   },
@@ -22,7 +21,22 @@
     }
   },
   "enabledModels": [
-    "local/Qwen3.6-27B",
-    "local/Qwen3.6-35B-A3B"
-  ]
+    "local/Qwen4-35B-A3B",
+    "local/Qwen3.8-FN-GSQ-RCO-IQ3_S",
+    "deepseek/deepseek-v4.1-flash"
+  ],
+  "toolOutputExpanded": true,
+  "retry": {
+    "maxRetries": 10,
+    "baseDelayMs": 2500
+  },
+  "defaultModel": "local/Qwen4-35B-A3B",
+  "steeringMode": "all",
+  "followUpMode": "all",
+  "sessionTokenLimit": {
+    "enabled": false
+  },
+  "images": {
+    "autoResize": false
+  }
 }

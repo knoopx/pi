@@ -7,14 +7,18 @@
   "app.exit": "ctrl+q",
   "app.session.new": "ctrl+n",
   "app.session.rename": [],
+  "app.session.resume": "ctrl+h",
   "app.session.togglePath": [],
   "app.session.toggleSort": [],
   "app.thinking.toggle": [],
+  "app.thinking.save": [],
   "app.tools.expand": "ctrl+.",
   "app.tree.filter.cycleForward": [],
   "app.tree.filter.noTools": [],
   "reload": "ctrl+shift+r",
   "toggleInputInfo": [],
+  "tui.altScreen.search": [],
+  "tui.altScreen.searchNext": ["enter"],
   "tui.editor.cursorLeft": "left",
   "tui.editor.cursorLineEnd": "end",
   "tui.editor.cursorLineStart": "home",
@@ -26,5 +30,6 @@
   "tui.editor.deleteToLineEnd": [],
   "tui.editor.deleteToLineStart": [],
   "tui.editor.deleteWordBackward": "ctrl+backspace",
-  "tui.editor.deleteWordForward": "ctrl+delete"
+  "tui.editor.deleteWordForward": "ctrl+delete",
+  "tui.input.newLine": ["shift+enter"]
 }
