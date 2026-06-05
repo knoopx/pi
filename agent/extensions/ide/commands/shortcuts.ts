@@ -3,19 +3,13 @@ import type {
   ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
 import { Key, type KeyId } from "@earendil-works/pi-tui";
-import { openFilesPicker } from "../components/files/overlay";
-import { openSymbolsPicker } from "../components/symbols/overlay";
 import { openBookmarksBrowser } from "../components/bookmarks/overlay";
 import { openOpLogBrowser } from "../components/oplog/overlay";
 import { openPullRequestsBrowser } from "../components/pull-requests/overlay";
 import { openChangesBrowser } from "../components/changes/overlay";
 import { createWorkspacesComponent } from "../components/workspaces/component";
 import { FULL_OVERLAY_OPTIONS } from "../lib/ui/overlay";
-import {
-  handleSkillsCommand,
-  handleSearchCommand,
-  handleDirectoriesCommand,
-} from "./handlers";
+import { handleSkillsCommand } from "./handlers";
 
 interface ShortcutDef {
   key: KeyId;
@@ -31,20 +25,6 @@ export function registerShortcuts(
   ) => Promise<string | null>,
 ): void {
   const shortcuts: ShortcutDef[] = [
-    {
-      key: Key.ctrl("t"),
-      description: "Open symbol picker",
-      handler: (ctx) => {
-        void openSymbolsPicker(pi, ctx, "");
-      },
-    },
-    {
-      key: Key.ctrl("p"),
-      description: "Open file picker",
-      handler: (ctx) => {
-        void openFilesPicker(pi, ctx, "");
-      },
-    },
     {
       key: Key.ctrl("b"),
       description: "Open bookmarks browser",
@@ -94,24 +74,10 @@ export function registerShortcuts(
       },
     },
     {
-      key: Key.ctrlShift("f"),
-      description: "Open project-wide search",
-      handler: (ctx) => {
-        void handleSearchCommand(pi, "", ctx);
-      },
-    },
-    {
       key: Key.ctrl("s"),
       description: "Open skills picker",
       handler: (ctx) => {
         void handleSkillsCommand(pi, "", ctx);
-      },
-    },
-    {
-      key: Key.ctrlShift("p"),
-      description: "Open directory picker",
-      handler: (ctx) => {
-        void handleDirectoriesCommand(pi, "", ctx);
       },
     },
   ];

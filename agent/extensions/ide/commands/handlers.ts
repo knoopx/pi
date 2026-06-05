@@ -3,16 +3,12 @@ import type {
   ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
 import { createFooter } from "../lib/ui/footer";
-import { openFilesPicker } from "../components/files/overlay";
 import { openSymbolsPicker } from "../components/symbols/overlay";
 import { openBookmarksBrowser } from "../components/bookmarks/overlay";
 import { openOpLogBrowser } from "../components/oplog/overlay";
 import { openPullRequestsBrowser } from "../components/pull-requests/overlay";
 import { openChangesBrowser } from "../components/changes/overlay";
-import { openTodosBrowser } from "../components/todos/overlay";
-import { openSearchPicker } from "../components/search/overlay";
 import { openSkillsPicker } from "../components/skills/overlay";
-import { openDirectoriesPicker } from "../components/directories/overlay";
 
 export function handleSessionStart(
   pi: ExtensionAPI,
@@ -39,15 +35,6 @@ export function handleSymbolsCommand(
 ): void {
   if (!ctx.hasUI) return;
   void openSymbolsPicker(pi, ctx, args);
-}
-
-export function handleFilesCommand(
-  pi: ExtensionAPI,
-  args: string,
-  ctx: ExtensionContext,
-): void {
-  if (!ctx.hasUI) return;
-  void openFilesPicker(pi, ctx, args);
 }
 
 export function handleBookmarksCommand(
@@ -83,24 +70,6 @@ export function handlePullRequestsCommand(
   void openPullRequestsBrowser(pi, ctx);
 }
 
-export function handleTodosCommand(
-  pi: ExtensionAPI,
-  args: string,
-  ctx: ExtensionContext,
-): void {
-  if (!ctx.hasUI) return;
-  void openTodosBrowser(pi, ctx, args);
-}
-
-export function handleSearchCommand(
-  pi: ExtensionAPI,
-  args: string,
-  ctx: ExtensionContext,
-): void {
-  if (!ctx.hasUI) return;
-  void openSearchPicker(pi, ctx, args);
-}
-
 export function handleSkillsCommand(
   pi: ExtensionAPI,
   args: string,
@@ -108,13 +77,4 @@ export function handleSkillsCommand(
 ): void {
   if (!ctx.hasUI) return;
   void openSkillsPicker(pi, ctx, args);
-}
-
-export function handleDirectoriesCommand(
-  pi: ExtensionAPI,
-  args: string,
-  ctx: ExtensionContext,
-): void {
-  if (!ctx.hasUI) return;
-  void openDirectoriesPicker(pi, ctx, args);
 }

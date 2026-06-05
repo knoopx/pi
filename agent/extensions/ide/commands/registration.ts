@@ -8,15 +8,11 @@ import {
 } from "../workspace/handlers";
 import {
   handleSymbolsCommand,
-  handleFilesCommand,
   handleBookmarksCommand,
   handleChangeCommand,
   handleOplogCommand,
   handlePullRequestsCommand,
-  handleTodosCommand,
-  handleSearchCommand,
   handleSkillsCommand,
-  handleDirectoriesCommand,
 } from "./handlers";
 
 export function registerCommands(
@@ -46,13 +42,6 @@ export function registerCommands(
       "Browse and pick symbols from the codebase with source preview",
     handler: async (args, ctx) => {
       void handleSymbolsCommand(pi, args, ctx);
-    },
-  });
-
-  pi.registerCommand("files", {
-    description: "Browse and pick files from the codebase with source preview",
-    handler: async (args, ctx) => {
-      void handleFilesCommand(pi, args, ctx);
     },
   });
 
@@ -88,33 +77,10 @@ export function registerCommands(
     },
   });
 
-  pi.registerCommand("todos", {
-    description:
-      "Search for task comments across the codebase with source preview",
-    handler: async (args, ctx) => {
-      void handleTodosCommand(pi, args, ctx);
-    },
-  });
-
-  pi.registerCommand("search", {
-    description:
-      "Search project files using ripgrep with syntax-highlighted previews",
-    handler: async (args, ctx) => {
-      void handleSearchCommand(pi, args, ctx);
-    },
-  });
-
   pi.registerCommand("skills", {
     description: "Browse agent skills with frontmatter preview",
     handler: async (args, ctx) => {
       void handleSkillsCommand(pi, args, ctx);
-    },
-  });
-
-  pi.registerCommand("directories", {
-    description: "Browse and pick directories from the project",
-    handler: async (args, ctx) => {
-      void handleDirectoriesCommand(pi, args, ctx);
     },
   });
 }
