@@ -1,5 +1,7 @@
-import { codeToANSI } from "@shikijs/cli";
-import { bundledThemes, type BundledLanguage, type BundledTheme } from "shiki";
+import type { BundledLanguage } from "shiki";
+import { highlightToAnsi, logShikiError } from "../lib/shiki/highlight";
+import { resolveShikiTheme } from "../lib/shiki/pi-theme";
+import type { ShikiTheme } from "../lib/shiki/constants";
 import { createLRUCache } from "../lib/lru-cache";
 import { lang } from "../lib/language";
 import {
@@ -12,7 +14,7 @@ import {
 interface DiffConfig {
   addBg: string | null;
   removeBg: string | null;
-  currentTheme: BundledTheme | null;
+  currentTheme: ShikiTheme | null;
 }
 
 const diffConfig: DiffConfig = {
@@ -100,7 +102,7 @@ function blendColor(
   ];
 }
 
-function isDiffCacheValid(theme: BundledTheme): boolean {
+function isDiffCacheValid(theme: ShikiTheme): boolean {
   return !!(
     diffConfig.addBg &&
     diffConfig.removeBg &&
@@ -108,26 +110,24 @@ function isDiffCacheValid(theme: BundledTheme): boolean {
   );
 }
 
-function extractDiffColors(
-  themeModule: {
-    default?: { colors?: Record<string, string> };
-  } | null,
-): { green: string | undefined; red: string | undefined } {
-  const colors = themeModule?.default?.colors || {};
+async function extractDiffColors(
+  theme: ShikiTheme,
+): Promise<{ green: string | undefined; red: string | undefined }> {
+  const registration = await resolveShikiTheme(theme);
+  const colors = registration.colors ?? {};
   return {
     green: colors["diffEditor.insertedTextBackground"],
     red: colors["diffEditor.removedTextBackground"],
   };
 }
 
-async function initShiki(theme: BundledTheme): Promise<void> {
+async function initShiki(theme: ShikiTheme): Promise<void> {
   if (isDiffCacheValid(theme)) return;
   await applyDiffTheme(theme);
 }
 
-async function applyDiffTheme(theme: BundledTheme): Promise<void> {
-  const themeModule = await bundledThemes[theme]?.();
-  const { green, red } = extractDiffColors(themeModule);
+async function applyDiffTheme(theme: ShikiTheme): Promise<void> {
+  const { green, red } = await extractDiffColors(theme);
   const terminalBg = resolveTerminalBg();
   applyDiffConfig(green, red, terminalBg, theme);
 }
@@ -140,7 +140,7 @@ function applyDiffConfig(
   green: string | undefined,
   red: string | undefined,
   terminalBg: [number, number, number],
-  theme: BundledTheme,
+  theme: ShikiTheme,
 ): void {
   const addBgRGB = blendColor(hexToRGBA(green ?? "#00ff00"), terminalBg);
   const removeBgRGB = blendColor(hexToRGBA(red ?? "#ff0000"), terminalBg);
@@ -158,7 +158,7 @@ function _touch(k: string, v: string[]): string[] {
 async function highlightLine(
   content: string,
   language: BundledLanguage | undefined,
-  theme: BundledTheme,
+  theme: ShikiTheme,
 ): Promise<string> {
   if (!language || !content) return content;
   const k = `${theme}\0${language}\0${content}`;
@@ -170,14 +170,15 @@ async function highlightLine(
 async function highlightLineCached(
   content: string,
   language: BundledLanguage,
-  theme: BundledTheme,
+  theme: ShikiTheme,
   cacheKey: string,
 ): Promise<string> {
   try {
-    const ansi = await codeToANSI(content, language, theme);
+    const ansi = await highlightToAnsi(content, language, theme);
     const out = stripTrailingNewline(ansi).split("\n");
     return _touch(cacheKey, out).join("\n");
-  } catch {
+  } catch (error) {
+    logShikiError(`diff-line:${language}`, error);
     return content;
   }
 }
@@ -201,7 +202,7 @@ interface ProcessHunkOptions {
   hunk: DiffHunkBlock;
   file: DiffHunk;
   language: BundledLanguage | undefined;
-  theme: BundledTheme;
+  theme: ShikiTheme;
   output: string[];
 }
 
@@ -223,7 +224,7 @@ async function processHunk(options: ProcessHunkOptions): Promise<void> {
 }
 export async function renderDiffWithShiki(
   diff: string,
-  theme: BundledTheme,
+  theme: ShikiTheme,
 ): Promise<string[]> {
   await initShiki(theme);
   const parsed = parseGitDiff(diff);

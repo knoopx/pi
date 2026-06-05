@@ -1,15 +1,8 @@
-import type { Theme, ThemeColor } from "@earendil-works/pi-coding-agent";
+import type { Theme } from "@earendil-works/pi-coding-agent";
 import { highlightCode } from "./shiki/highlight";
 import { lang } from "./language";
 import { readFile } from "node:fs/promises";
-export function highlightCodeLines(
-  line: string,
-  _theme: Theme,
-  accentColor?: ThemeColor,
-): string {
-  if (accentColor) return _theme.fg(accentColor, line);
-  return line;
-}
+
 export function loadFilePreviewWithShiki(
   filePath: string,
   content: string,

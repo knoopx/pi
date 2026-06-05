@@ -9,9 +9,9 @@ import type {
 } from "@earendil-works/pi-coding-agent";
 import type { TUI } from "@earendil-works/pi-tui";
 import { createSymbolsComponent } from "./component";
-import { createMockTheme, createMockTui } from "../../test/mock-factory";
+import { createChalkMockTheme, createMockTui } from "../../test/mock-factory";
 import { createMockPi } from "../../../../shared/testing/test-factories";
-const theme = createMockTheme();
+const theme = createChalkMockTheme();
 const SYMBY_TYPE: Record<string, string> = {
   class:
     "ListPickerComponent|c|./agent/extensions/ide/lib/list-picker.ts|45-120\nSplitPanel|c|./agent/extensions/ide/lib/split-panel/index.ts|30-90",
