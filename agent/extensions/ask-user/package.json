@@ -1,0 +1,23 @@
+{
+  "name": "ask-user",
+  "version": "1.0.0",
+  "description": "Interactive question UI extension for pi-coding-agent: terminal TUI with a co-existing Telegram-forwarding channel (first answer wins)",
+  "scripts": {
+    "tsc": "tsc --noEmit"
+  },
+  "type": "module",
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  },
+  "dependencies": {
+    "@earendil-works/pi-coding-agent": "^0.85.1",
+    "@earendil-works/pi-tui": "^0.85.1",
+    "@sinclair/typebox": "^0.34.52"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2"
+  }
+}
