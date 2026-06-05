@@ -3,7 +3,7 @@ Describe jujutsu changes <%= ids %> using Conventional Commits format.
 <context>
 - Current working directory: `<%= cwd %>`
 - Jujutsu workspace root: `<%= repoRoot %>`
-- File paths in change diffs are relative to the workspace root. Run jj commands from `<%= repoRoot %>` when they take file paths.
+- File paths in change diffs are relative to the workspace root. The vcs tools auto-detect the repo by walking up from `<%= repoRoot %>`, so no manual path juggling is needed.
 </context>
 
 Use the **conventional-commits** skill for type/scope rules.
@@ -59,9 +59,9 @@ Good examples (specific, concrete):
 <workflow>
 <% changeIds.forEach((id, idx) => { %><%= idx + 1 %>. Get git hash: `jj log -r <%= id %> -T 'commit_id' --no-graph`
    Check semantic changes: `sem diff --commit <hash-from-step-1>` (use the hash, NOT parent!)
-   Check changed files: `jj diff --name-only -r <%= id %>`
-   If needed for context, inspect patch: `jj diff --git --color never -r <%= id %>`
-   Describe: `jj describe -r <%= id %> -m "<type>(<scope>): <description>"`
+   Check changed files and hunks: `vcs-hunk-list(rev="<%= id %>")` — the hunk table lists each changed file with its content-addressed hunk IDs
+   If needed for context, inspect patch: `vcs-file-diff(path="*", rev="<%= id %>")` — whole-tree unified diff against the parent
+   Describe: `vcs-describe(hash="<%= id %>", message="<type>(<scope>): <description>")`
 
    **VERIFY AFTER DESCRIBE** — `jj describe` moves the working copy. Never use `@` to verify; always re-query by the original change ID:
    ```
@@ -72,11 +72,8 @@ Good examples (specific, concrete):
 </workflow>
 
 <template-notes>
-- jj templates use `concat(a, b)` for string concatenation — `+` works on integers only, no implicit joining
-- The field name is `description`, NOT `desc`
-- When using multiple change IDs with pipe alternation in bash, always use double quotes around the revision set to avoid quoting issues:
-  `jj log --no-graph -r "id1 | id2" -T 'commit_id'`
-- NEVER nest single quotes inside single-quoted bash strings
-- After `jj describe`, the working copy (`@`) moves — always verify with the original change ID, not `@`
-- Use `-r <change-id>` for ALL post-desc commands: log, diff, show — the change ID is stable even after rebase
+- In `vcs-log` rows, `hash` is the git commit hash and `change` is the jj change ID; use `format="full"` to read the git hash
+- When using multiple change IDs, pass a pipe-alternation revset to the tool: `vcs-log(rev="id1 | id2", format="full")`
+- After `vcs-describe`, the working copy (`@`) moves — always verify with the original change ID, not `@`
+- Use `rev="<change-id>"` for ALL post-desc commands: vcs-log, vcs-hunk-list, vcs-file-diff — the change ID is stable even after rebase
 </template-notes>

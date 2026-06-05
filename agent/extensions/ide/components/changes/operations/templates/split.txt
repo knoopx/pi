@@ -1,37 +1,40 @@
-Split jujutsu change <%= changeId %> into semantically logical commits.
+Split jujutsu change <%= changeId %> into semantically logical commits — by file boundary (vcs-file-split) or by hunk (vcs-hunk-split), chosen by change composition.
 
 <context>
 - Current working directory: `<%= cwd %>`
 - Jujutsu workspace root: `<%= repoRoot %>`
-- File paths in change diffs are relative to the workspace root. Run jj commands from `<%= repoRoot %>` when they take file paths.
+- File paths in change diffs are relative to the workspace root. The vcs tools auto-detect the repo by walking up from `<%= repoRoot %>`, so no manual path juggling is needed.
 </context>
+
+<granularity>
+Choose the split granularity per logical grouping based on change composition:
+- **File boundary** — a grouping is a whole set of files → use `vcs-file-split` (drives `jj split`): the named files go to the FIRST/bottom commit (which takes the message), every other file moves to a new child commit.
+- **Within a file** — a grouping is part of one file → use `vcs-hunk-split`: the selected hunks stay in the target commit (which takes the message), every unselected hunk moves to a new child commit.
+You can mix both across iterations of the same change.
+</granularity>
 
 <workflow>
 1. Get git hash: `jj log -r <%= changeId %> -T 'commit_id' --no-graph`
 2. Check semantic changes: `sem diff --commit <hash-from-step-1>` (use the hash, NOT parent!)
-3. List changed files: `jj diff --name-only -r <%= changeId %>`
-4. Identify logical groupings by domain/purpose using sem output
+3. List changed files and hunks: `vcs-hunk-list(rev="<%= changeId %>")` — the hunk table lists each changed file with its content-addressed hunk IDs; the `files` column of `vcs-log` gives the full file list for file-boundary splits
+4. Identify logical groupings by domain/purpose using sem output; choose the granularity per grouping (file boundary → `vcs-file-split`, within-file → `vcs-hunk-split`) and map each grouping to its files or hunks
 5. Split iteratively:
-   - First split: `jj split -r <%= changeId %> --insert-after <%= changeId %> "<file-pattern>" -m "feat(scope): add feature A"`
-   - This creates a new child commit with the selected files; note its change ID (shown in output)
-   - Subsequent splits: `jj split -r <%= changeId %> --insert-after <new-commit-change-id-from-previous-split> "<file-pattern>" -m "fix(scope): resolve issue B"`
-   - Each iteration extracts more files from the original change, inserting the new commit after the previous split's result
+   - File-boundary split: `vcs-file-split(rev="<%= changeId %>", files=["<file>", ...], message="feat(scope): add feature A")` — the named files go to the FIRST/bottom commit (which takes the message); every other file moves to a new child commit (note its new change ID from the output). Re-run on the new child commit to peel off the next file group.
+   - Within-file (hunk) split: `vcs-hunk-split(rev="<%= changeId %>", hunks=["<file>=<hunk-id>", ...], message="feat(scope): add feature A")` — the target commit keeps the selected hunks and takes the message; every unselected hunk moves to a new child commit (note its new change ID from the output). Re-run `vcs-hunk-list` on the new child commit to read its remaining hunk IDs, then `vcs-hunk-split(rev="<new-child-change-id>", hunks=["<file>=<hunk-id>", ...], message="fix(scope): resolve issue B")`.
+   - Each iteration keeps the selected files/hunks in the current commit and pushes the rest to a new child commit
    - Continue until all logical groupings are separated
-6. Update remaining change description: `jj describe -r <%= changeId %> -m "chore(scope): update remaining files"`
-7. **VERIFY** — After each `jj describe`, verify using the original change ID (not `@`):
-   ```
-   jj log --no-graph -r <%= changeId %> -T 'concat(change_id.short(), " | ", description)'
-   ```
+6. Update remaining change description: `vcs-describe(hash="<%= changeId %>", message="chore(scope): update remaining files")`
+7. **VERIFY** — After each `vcs-file-split` / `vcs-hunk-split` / `vcs-describe`, verify using the original change ID (not `@`):
+   `vcs-log(rev="<%= changeId %>", format="compact")` — the `change` and description columns show the new description
 </workflow>
 
 <split-explanation>
-- The original change (<%= changeId %>) remains in place with remaining files
-- Each split extracts selected files into a new commit
-- --insert-after specifies where to place the new commit in the history
-- For iterative splitting, each new commit is inserted after the previous one, creating a chain:
-  `original --insert-after original -> new1 --insert-after new1 -> new2 --insert-after new2 -> new3...`
-- Always use the change ID from the most recent split as the --insert-after target for the next split
-- **Important**: Split files sequentially, one at a time, waiting for each split to complete before starting the next. Each split modifies the original commit, so running splits out of order or in parallel can introduce merge conflicts.
+- Choose granularity by change composition: whole-file groupings use `vcs-file-split` (named files → bottom commit, rest → new child commit); within-file groupings use `vcs-hunk-split` (selected hunks stay, unselected hunks → new child commit)
+- Each split keeps the selected files/hunks in the current commit and pushes the rest to a new child commit stacked on top
+- For iterative splitting, work down the chain: split the original, then split the new child commit, then its child, creating a chain:
+  `original -> new1 -> new2 -> new3...`
+- For hunk splits, always re-run `vcs-hunk-list` on the most recent child commit to read its remaining hunk IDs before the next split — content-addressed hunk IDs are stable, but the set of remaining hunks shrinks each step. For file splits, re-read the remaining files from `vcs-log` / `vcs-file-diff` on the child commit.
+- **Important**: Split sequentially, one grouping at a time, waiting for each split to complete before starting the next. Each split rewrites the target commit, so running splits out of order or in parallel can introduce merge conflicts.
 </split-explanation>
 
 <sem-guidance>
