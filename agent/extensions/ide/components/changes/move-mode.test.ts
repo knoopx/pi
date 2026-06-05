@@ -5,7 +5,7 @@ import type { Change } from "../../types";
 import { buildGraphInput } from "./types";
 import { Navigation } from "./navigation";
 import { loadingStateConfig } from "./test-factories";
-import { createMockTheme } from "../../test/mock-factory";
+import { createChalkMockTheme } from "../../test/mock-factory";
 import type { ChangesState } from "./state";
 function makeNav(state: ChangesState): Navigation {
   return new Navigation(
@@ -20,7 +20,7 @@ async function renderSnapshot(
   configure: (state: ChangesState) => void,
 ): Promise<string[]> {
   const { Renderer } = await import("./renderer");
-  const theme = createMockTheme();
+  const theme = createChalkMockTheme();
   const terminal = new TestTerminal(width, 30);
   const state = new (await import("./state")).ChangesState();
   configure(state);

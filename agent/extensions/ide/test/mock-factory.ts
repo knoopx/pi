@@ -24,9 +24,10 @@ const c = (chalk.constructor as unknown as (...args: unknown[]) => ChalkStyler)(
   },
 );
 
-// Wrap the shared mock theme to use chalk for styling methods,
-// matching the IDE extension's rendering behavior.
-export function createMockTheme(): Theme {
+
+
+
+export function createChalkMockTheme(): Theme {
   const base = createMockThemeBase();
   return {
     ...base,
@@ -40,7 +41,7 @@ export function createMockTheme(): Theme {
 
 export { _createMockTui as createMockTui, TestTerminal };
 
-// Internal reference for use within this file
+
 const createMockTui = _createMockTui;
 export function createMockChange(overrides?: Partial<Change>): Change {
   return {
@@ -56,13 +57,13 @@ export function createMockChange(overrides?: Partial<Change>): Change {
   };
 }
 
-// Cast shared mock to ExtensionAPI for IDE component tests
+
 export function createComponentFixture<T extends Record<string, unknown>>(
   factory: (options: T) => { render: (cols: number) => string[] },
   options: Partial<T> & {
     pi?: ExtensionAPI;
     tui?: TUI;
-    theme?: ReturnType<typeof createMockTheme>;
+    theme?: ReturnType<typeof createChalkMockTheme>;
   },
 ): {
   component: ReturnType<typeof factory>;
@@ -71,7 +72,7 @@ export function createComponentFixture<T extends Record<string, unknown>>(
 } {
   const mockPi = options.pi ?? createMockPi();
   const tui = options.tui ?? createMockTui();
-  const theme = options.theme ?? createMockTheme();
+  const theme = options.theme ?? createChalkMockTheme();
   const component = factory({
     ...options,
     pi: mockPi,
@@ -109,7 +110,7 @@ export async function createComponentTest<T extends Record<string, unknown>>(
   } as Partial<T> & {
     pi?: ExtensionAPI;
     tui?: TUI;
-    theme?: ReturnType<typeof createMockTheme>;
+    theme?: ReturnType<typeof createChalkMockTheme>;
   });
   await new Promise((r) => setTimeout(r, 50));
   return { component, tui: tui as unknown as ReturnType<typeof createMockTui> };
@@ -140,12 +141,12 @@ export function createMockExecPi(): MockExecPi {
     pi: { exec: execMock } as unknown as ExtensionAPI,
   };
 }
-export interface ErrorFixtureOptions<T extends Record<string, unknown>> {
+interface ErrorFixtureOptions<T extends Record<string, unknown>> {
   componentFactory: (options: T) => { render: (cols: number) => string[] };
   config: Partial<T> & {
     pi?: ExtensionAPI;
     tui?: ReturnType<typeof createMockTui>;
-    theme?: ReturnType<typeof createMockTheme>;
+    theme?: ReturnType<typeof createChalkMockTheme>;
   };
   stderr?: string;
 }
@@ -167,7 +168,7 @@ export async function createErrorFixture<T extends Record<string, unknown>>(
   } as unknown as Partial<T> & {
     pi?: ExtensionAPI;
     tui?: TUI;
-    theme?: ReturnType<typeof createMockTheme>;
+    theme?: ReturnType<typeof createChalkMockTheme>;
   });
   await new Promise((r) => setTimeout(r, 50));
   return component.render(120);

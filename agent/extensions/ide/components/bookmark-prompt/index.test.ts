@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { createBookmarkPromptComponent } from "./component";
 import type { TestTerminal } from "../../test/mock-factory";
-import { createMockTui, createMockTheme } from "../../test/mock-factory";
+import { createMockTui, createChalkMockTheme } from "../../test/mock-factory";
 import { createMockPi } from "../../../../shared/testing/test-factories";
 const REPO = "/home/user/project";
 
@@ -14,7 +14,7 @@ async function createComponentFromExec(execReturn: {
     exec: vi.fn().mockResolvedValue(execReturn),
   });
   const tui = createMockTui();
-  const theme = createMockTheme();
+  const theme = createChalkMockTheme();
   const component = createBookmarkPromptComponent({
     pi: mockPi,
     tui,
@@ -37,7 +37,7 @@ async function createFixture(
     ...overrides,
   });
   const tui = createMockTui();
-  const theme = createMockTheme();
+  const theme = createChalkMockTheme();
   const component = createBookmarkPromptComponent({
     pi: mockPi,
     tui,
@@ -75,7 +75,7 @@ describe("bookmark-prompt", () => {
         exec: vi.fn().mockReturnValue(loadPromise),
       });
       const _tui = createMockTui();
-      const theme = createMockTheme();
+      const theme = createChalkMockTheme();
       const component = createBookmarkPromptComponent({
         pi: mockPi,
         tui: _tui,

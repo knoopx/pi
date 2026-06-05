@@ -7,7 +7,7 @@ import {
   setMockChanges,
   wcPrevChanges,
 } from "./test-factories";
-import { createMockTheme } from "../../test/mock-factory";
+import { createChalkMockTheme } from "../../test/mock-factory";
 
 async function createChangeListPaneLines(
   changes: ReturnType<typeof createMockChange>[],
@@ -17,7 +17,7 @@ async function createChangeListPaneLines(
 ): Promise<string[]> {
   const { ChangeListPane } =
     await import("../../lib/split-panel/change-list-pane");
-  const theme = createMockTheme();
+  const theme = createChalkMockTheme();
   return new ChangeListPane({
     changes: changes.map((c) => ({
       ...c,
@@ -488,7 +488,7 @@ describe("side prop controls focus indicator", () => {
   it("then defaults to left side when side prop is omitted", async () => {
     const { ChangeListPane } =
       await import("../../lib/split-panel/change-list-pane");
-    const theme = createMockTheme();
+    const theme = createChalkMockTheme();
     const lines = new ChangeListPane({
       changes: [
         {

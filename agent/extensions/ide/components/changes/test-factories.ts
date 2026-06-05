@@ -6,7 +6,7 @@ import { buildGraphInput } from "./types";
 import {
   TestTerminal,
   createMockChange,
-  createMockTheme,
+  createChalkMockTheme,
 } from "../../test/mock-factory";
 export function expectDefaultSelection(
   state: ChangesState,
@@ -78,7 +78,7 @@ async function createRendererForTest(
   configure: StateConfig,
 ): Promise<Renderer> {
   const { Renderer } = await import("./renderer");
-  const theme = createMockTheme();
+  const theme = createChalkMockTheme();
   const terminal = new TestTerminal(width, width <= 60 ? 20 : 30);
   const state = new (await import("./state")).ChangesState();
   configure(state);
