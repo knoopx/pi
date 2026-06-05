@@ -1,5 +1,5 @@
 import { truncateToWidth, visibleWidth, type Component } from "@earendil-works/pi-tui";
-import { applySelectionBackground } from "../formatting/text";
+import { applySelectionBackground } from "../../../../shared/split-panel/text";
 import { truncateAnsi } from "../../../../shared/format/ansi-text";
 import type { Theme, ThemeColor } from "@earendil-works/pi-coding-agent";
 import { hexColor } from "./text-transforms";
@@ -87,7 +87,7 @@ export class FileChangeRow implements Component {
       width - prefixWidth - rightWidth - 1,
     );
 
-    // Use width-aware truncation instead of raw .slice() to avoid cutting ANSI codes
+    
     const truncatedPath = truncateAnsi(styledPath, availablePathWidth);
     const pathVisibleWidth = visibleWidth(truncatedPath);
     const padding = " ".repeat(

@@ -1,3 +1,5 @@
+import type { BorderColor } from "./border/types";
+
 export interface SplitPanelConfig {
   leftTitle: string;
   rightTitle: string;
@@ -12,6 +14,9 @@ export interface SplitPanelConfig {
   rightSplit?: boolean;
 
   rightTopRatio?: number;
+
+  
+  borderAccent?: BorderColor;
 }
 
 export const DEFAULT_SPLIT_CONFIG = {
@@ -19,6 +24,7 @@ export const DEFAULT_SPLIT_CONFIG = {
   rightSplit: true,
   rightTopRatio: 0.3,
 } as const;
+
 export interface SplitPanelDimensions {
   width: number;
   height: number;
@@ -30,13 +36,17 @@ export interface SplitPanelDimensions {
 
   rightBottomH?: number;
 }
+
 interface SplitPanelRows {
   left: string[];
   right?: string[];
   rightTop?: string[];
   rightBottom?: string[];
 }
+
 export type { SplitPanelRows };
+
+
 export function calculateDimensions(
   terminalRows: number,
   width: number,
@@ -44,7 +54,7 @@ export function calculateDimensions(
 ): SplitPanelDimensions {
   const leftRatio = config.leftRatio ?? 0.35;
   const leftW = Math.floor(width * leftRatio);
-  const rightW = width - leftW - 3; // 3 for border chars
+  const rightW = width - leftW - 3; 
   const overlayHeight = terminalRows;
   const borderLines = 6;
   const contentH = overlayHeight - borderLines;
@@ -67,6 +77,7 @@ export function calculateDimensions(
 
   return result;
 }
+
 function handlePageScroll(options: {
   direction: "up" | "down";
   currentScroll: number;
@@ -87,6 +98,8 @@ function handlePageScroll(options: {
   }
   return Math.max(0, currentScroll - scrollAmount);
 }
+
+
 export function calculateDiffScroll(options: {
   direction: "up" | "down";
   currentScroll: number;

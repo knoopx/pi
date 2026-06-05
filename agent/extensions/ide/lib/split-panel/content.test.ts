@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { renderFileChangeRows } from "./content";
-import { createMockTheme } from "../../test/mock-factory";
-const theme = createMockTheme();
+import { createChalkMockTheme } from "../../test/mock-factory";
+const theme = createChalkMockTheme();
 const width = 80;
 const height = 10;
 interface FileChange {

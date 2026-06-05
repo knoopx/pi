@@ -2,7 +2,7 @@ import type { Theme } from "@earendil-works/pi-coding-agent";
 import type { GraphLayout } from "../graph";
 import { ChangeRow, type ChangeRowFlags } from "./change-row";
 import { ensureWidth } from "../../../../shared/format/ansi-text";
-import { renderListPane } from "./list-pane-renderer";
+import { renderListPane } from "../../../../shared/split-panel/list-pane-renderer";
 
 interface ChangeListPaneProps {
   changes: Array<{

@@ -49,7 +49,12 @@ export interface TopBorderArgs {
   leftFocus: boolean | undefined;
   rightFocus: boolean | undefined;
   theme: Theme;
+  
+  accent?: BorderColor;
 }
+
+
+export type SeparatorRowArgs = TopBorderArgs;
 
 export interface TitleRowArgs {
   leftTitle: string;
@@ -59,14 +64,8 @@ export interface TitleRowArgs {
   leftFocus: boolean | undefined;
   rightFocus: boolean | undefined;
   theme: Theme;
-}
-
-export interface SeparatorRowArgs {
-  leftW: number;
-  rightW: number;
-  leftFocus: boolean | undefined;
-  rightFocus: boolean | undefined;
-  theme: Theme;
+  
+  accent?: BorderColor;
 }
 
 export interface BottomBorderArgs {
@@ -76,6 +75,8 @@ export interface BottomBorderArgs {
   leftFocus: boolean;
   rightFocus: boolean | undefined;
   theme: Theme;
+  
+  accent?: BorderColor;
 }
 
 export interface SplitRightPanelArgs {
@@ -90,6 +91,8 @@ export interface SplitRightPanelArgs {
   rightFocus: boolean | undefined;
   rightBottomTitle: string;
   theme: Theme;
+  
+  accent?: BorderColor;
 }
 
 export interface SimplePanelArgs {
@@ -101,4 +104,6 @@ export interface SimplePanelArgs {
   leftFocus: boolean | undefined;
   rightFocus: boolean | undefined;
   theme: Theme;
+  
+  accent?: BorderColor;
 }

@@ -10,8 +10,8 @@ import type {
   ListPickerConfig,
   ListPickerComponent,
 } from "./picker";
-import { createMockTheme, createMockTui } from "../../test/mock-factory";
-const theme = createMockTheme();
+import { createChalkMockTheme, createMockTui } from "../../test/mock-factory";
+const theme = createChalkMockTheme();
 function createBaseConfig<T extends ListPickerItem>(
   overrides?: Partial<ListPickerConfig<T>>,
 ) {

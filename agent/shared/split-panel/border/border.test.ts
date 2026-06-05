@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderSplitPanel } from "./renderer";
 import type { SplitPanelConfig, SplitPanelDimensions } from "../layout";
-import { createMockTheme } from "../../../test/mock-factory";
+import { createMockTheme } from "../../testing/mock-theme";
 
 function getDims(
   width: number = 80,
@@ -148,7 +148,7 @@ describe("renderSplitPanel — help text", () => {
   it("renders help text in bottom section", () => {
     const result = renderDefaultPanel({ helpText: "↑ nav  ↓ prev  esc close" });
 
-    // Help text should appear near the bottom
+    
     const lastLines = result.slice(-3);
     expect(lastLines.some((line) => line.includes("nav"))).toBe(true);
   });

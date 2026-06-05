@@ -7,9 +7,9 @@ import {
   pad,
 } from "../../../../shared/format/ansi-text";
 import { applyFocusedStyle } from "../ui/theme";
-import { calculateDimensions } from "../split-panel/layout";
-import { renderSplitPanel } from "../split-panel/border/renderer";
-import { renderSourceRows } from "../split-panel/content";
+import { calculateDimensions } from "../../../../shared/split-panel/layout";
+import { renderSplitPanel } from "../../../../shared/split-panel/border/renderer";
+import { renderSourceRows } from "../../../../shared/split-panel/content";
 import { createStatusNotifier, formatHelpWithStatus, type StatusMessageState } from "../ui/status";
 
 import type {
@@ -24,7 +24,6 @@ export type {
   ListPickerAction,
   ListPickerConfig,
   ListPickerComponent,
-  ListPickerOptions,
 };
 import { buildPickerTitles } from "./titles";
 import { getActionBindings, getCoreBindings, getHelpText } from "./bindings";

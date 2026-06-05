@@ -1,11 +1,14 @@
 import type { Theme } from "@earendil-works/pi-coding-agent";
-import { ensureWidth, truncateAnsi } from "../../../../shared/format/ansi-text";
-import { Row } from "../row";
+import { ensureWidth, truncateAnsi } from "../format/ansi-text";
+import { Row } from "./row";
+
 interface DiffRowProps {
   line: string;
   isDivider?: boolean;
   theme: Theme;
 }
+
+
 export class DiffRow extends Row<Omit<DiffRowProps, "width">> {
   protected renderLine(width: number): string {
     const reset = "\x1b[0m";
@@ -22,6 +25,8 @@ export class DiffRow extends Row<Omit<DiffRowProps, "width">> {
     return ensureWidth(reset + truncated, width);
   }
 }
+
+
 function expandTabs(text: string, tabWidth = 2): string {
   return text.replace(/\t/g, " ".repeat(tabWidth));
 }

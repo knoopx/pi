@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentWorkspace, FileChange, Change } from "../../types";
-import { TestTerminal, createMockTheme } from "../../test/mock-factory";
+import { TestTerminal, createChalkMockTheme } from "../../test/mock-factory";
 import { createWorkspaceState } from "./loading";
 import type { WorkspaceState } from "./loading";
 function createMockWorkspace(
@@ -207,7 +207,7 @@ async function renderView(
   props: Partial<typeof BASE_VIEW_PROPS>,
 ): Promise<string[]> {
   const { WorkspaceView } = await import("./view");
-  const theme = createMockTheme();
+  const theme = createChalkMockTheme();
   const terminal = new TestTerminal(120, 30);
   const view = new WorkspaceView(
     { ...BASE_VIEW_PROPS, ...props },

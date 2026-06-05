@@ -1,6 +1,6 @@
 import type { Theme } from "@earendil-works/pi-coding-agent";
-import { ensureWidth } from "../../../../../shared/format/ansi-text";
-import { BOX } from "../../ui/frame";
+import { ensureWidth } from "../../format/ansi-text";
+import { BOX } from "../../rendering/box";
 import type {
   BorderColor,
   PanelRowArgs,
@@ -8,25 +8,34 @@ import type {
   FocusedRowArgs,
 } from "./types";
 
+
 export function createBorderFn(
   theme: Theme,
 ): (color: BorderColor, s: string) => string {
   return (color, s) => theme.fg(color, s);
 }
 
-export function getBorderColor(focus: boolean | undefined): BorderColor {
-  return focus ? "borderAccent" : "border";
+
+export function getBorderColor(
+  focus: boolean | undefined,
+  accent: BorderColor = "borderAccent",
+): BorderColor {
+  return focus ? accent : "border";
 }
+
 
 export function getCenterBorderColor(
   leftFocus: boolean | undefined,
   rightFocus: boolean | undefined,
+  accent: BorderColor = "borderAccent",
 ): BorderColor {
-  return leftFocus || rightFocus ? "borderAccent" : "border";
+  return leftFocus || rightFocus ? accent : "border";
 }
 
+
 export function renderPanelRow(args: PanelRowArgs): string {
-  const { leftContent, rightContent, leftW, rightW, lb, rb, mb, border } = args;
+  const { leftContent, rightContent, leftW, rightW, lb, rb, mb, border } =
+    args;
   return (
     border(lb, BOX.vertical) +
     ensureWidth(leftContent, leftW) +
@@ -57,15 +66,17 @@ function renderBorderRow(args: BorderRowArgs): string {
   );
 }
 
+
 export function createFocusedRowRenderer(
   leftFocus: boolean | undefined,
   rightFocus: boolean | undefined,
   theme: Theme,
+  accent: BorderColor = "borderAccent",
 ): (args: FocusedRowArgs) => string {
   const border = createBorderFn(theme);
-  const lb = getBorderColor(leftFocus);
-  const mb = getCenterBorderColor(leftFocus, rightFocus);
-  const rb = getBorderColor(rightFocus);
+  const lb = getBorderColor(leftFocus, accent);
+  const mb = getCenterBorderColor(leftFocus, rightFocus, accent);
+  const rb = getBorderColor(rightFocus, accent);
 
   return (args: FocusedRowArgs): string =>
     renderBorderRow({
@@ -77,21 +88,20 @@ export function createFocusedRowRenderer(
     });
 }
 
+
 export function getPanelBorderConfig(
   leftFocus: boolean | undefined,
   rightFocus: boolean | undefined,
   theme: Theme,
+  accent: BorderColor = "borderAccent",
 ) {
-  const lb: BorderColor = leftFocus ? "borderAccent" : "border";
-  const rb: BorderColor = rightFocus ? "borderAccent" : "border";
+  const lb: BorderColor = getBorderColor(leftFocus, accent);
+  const rb: BorderColor = getBorderColor(rightFocus, accent);
   const border = (color: BorderColor, s: string) => theme.fg(color, s);
   return { lb, rb, border };
 }
 
-export function getOrPad(row: string | undefined, width: number): string {
-  return row || pad("", width);
-}
 
-function pad(str: string, width: number): string {
-  return str.padEnd(width);
+export function getOrPad(row: string | undefined, width: number): string {
+  return row || " ".repeat(width);
 }

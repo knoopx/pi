@@ -1,6 +1,6 @@
 import type { Theme } from "@earendil-works/pi-coding-agent";
 import { FileChangeRow } from "./file-change-row";
-import { renderListPane } from "./list-pane-renderer";
+import { renderListPane } from "../../../../shared/split-panel/list-pane-renderer";
 
 interface FileListPaneProps {
   files: Array<{

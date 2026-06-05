@@ -3,7 +3,7 @@ import type { GraphLayout } from "../graph";
 import { ChangeRow } from "./change-row";
 import type { ChangeRowFlags } from "./change-row";
 import { createEmptyChangeRow } from "./empty-rows";
-import { createMockTheme } from "../../test/mock-factory";
+import { createChalkMockTheme } from "../../test/mock-factory";
 const mockLayout = {
   positions: new Map([
     ["a", { x: 0, y: 0 }],
@@ -48,7 +48,7 @@ function makeRow(opts: MakeRowOpts = {}): ChangeRow {
     idx: 0,
     flags: { ...defaultFlags, ...overrides },
     bookmarks,
-    theme: createMockTheme(),
+    theme: createChalkMockTheme(),
     layout,
   });
 }
@@ -352,7 +352,7 @@ describe("ChangeRow marked snapshots", () => {
 
 describe("createEmptyChangeRow snapshots", () => {
   it("renders 'No changes' in dim color", () => {
-    const [line] = createEmptyChangeRow("No changes", createMockTheme()).render(
+    const [line] = createEmptyChangeRow("No changes", createChalkMockTheme()).render(
       80,
     );
     expect(line).toMatchSnapshot();
@@ -361,13 +361,13 @@ describe("createEmptyChangeRow snapshots", () => {
   it("truncates long message at narrow width", () => {
     const [line] = createEmptyChangeRow(
       "This is a very long empty message",
-      createMockTheme(),
+      createChalkMockTheme(),
     ).render(30);
     expect(line).toMatchSnapshot();
   });
 
   it("renders at very narrow width", () => {
-    const [line] = createEmptyChangeRow("No changes", createMockTheme()).render(
+    const [line] = createEmptyChangeRow("No changes", createChalkMockTheme()).render(
       15,
     );
     expect(line).toMatchSnapshot();

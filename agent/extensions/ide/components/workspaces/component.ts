@@ -11,7 +11,7 @@ import {
   createKeyboardHandler,
   type KeyBinding,
 } from "../../lib/keyboard/handler";
-import { calculateDiffScroll } from "../../lib/split-panel/layout";
+import { calculateDiffScroll } from "../../../../shared/split-panel/layout";
 import { formatErrorMessage } from "../../lib/ui/footer";
 import { WorkspaceView } from "./view";
 import {
@@ -42,7 +42,7 @@ import {
   type WorkspaceActionsContext,
 } from "./actions";
 
-export interface WorkspacesComponentOptions {
+interface WorkspacesComponentOptions {
   pi: ExtensionAPI;
   tui: TUI;
   theme: Theme;
@@ -51,7 +51,7 @@ export interface WorkspacesComponentOptions {
   ctx: ExtensionContext;
 }
 
-export interface WorkspacesComponentAPI {
+interface WorkspacesComponentAPI {
   render(width: number): string[];
   handleInput(data: string): void;
   invalidate(): void;

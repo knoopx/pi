@@ -3,8 +3,8 @@ import type { Theme } from "@earendil-works/pi-coding-agent";
 import {
   calculateDimensions,
   DEFAULT_SPLIT_CONFIG,
-} from "../../lib/split-panel/layout";
-import { renderSplitPanel } from "../../lib/split-panel/border/renderer";
+} from "../../../../shared/split-panel/layout";
+import { renderSplitPanel } from "../../../../shared/split-panel/border/renderer";
 import { WorkspaceListPane } from "./list-pane";
 import { computeWorkspaceViewTitles } from "./view-titles";
 import { createRightPanes } from "./right-panes";

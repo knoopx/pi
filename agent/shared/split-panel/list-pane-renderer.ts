@@ -1,6 +1,6 @@
 import type { Theme } from "@earendil-works/pi-coding-agent";
-import { ensureWidth } from "../../../../shared/format/ansi-text";
-import { getVisibleItems } from "../formatting/text";
+import { ensureWidth } from "../format/ansi-text";
+import { getVisibleItems } from "./text";
 
 interface ListPaneRendererOptions<T> {
   items: T[];
@@ -14,6 +14,7 @@ interface ListPaneRendererOptions<T> {
     index: number,
   ) => { render: (width: number) => string[] };
 }
+
 
 export function renderListPane<T>(
   options: ListPaneRendererOptions<T>,

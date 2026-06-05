@@ -1,6 +1,6 @@
 import type { Theme } from "@earendil-works/pi-coding-agent";
-import { pad, ensureWidth } from "../../../../../shared/format/ansi-text";
-import { BOX } from "../../ui/frame";
+import { pad, ensureWidth } from "../../format/ansi-text";
+import { BOX } from "../../rendering/box";
 import type {
   SplitPanelConfig,
   SplitPanelDimensions,
@@ -29,10 +29,16 @@ function renderSimplePanel(args: SimplePanelArgs): string[] {
     leftFocus,
     rightFocus,
     theme,
+    accent,
   } = args;
   const lines: string[] = [];
-  const { lb, rb, border } = getPanelBorderConfig(leftFocus, rightFocus, theme);
-  const mb = getCenterBorderColor(leftFocus, rightFocus);
+  const { lb, rb, border } = getPanelBorderConfig(
+    leftFocus,
+    rightFocus,
+    theme,
+    accent,
+  );
+  const mb = getCenterBorderColor(leftFocus, rightFocus, accent);
 
   for (let i = 0; i < contentH; i++) {
     lines.push(
@@ -65,9 +71,15 @@ function renderSplitRightPanel(args: SplitRightPanelArgs): string[] {
     rightFocus,
     rightBottomTitle,
     theme,
+    accent,
   } = args;
-  const { lb, rb, border } = getPanelBorderConfig(leftFocus, rightFocus, theme);
-  const mb = getCenterBorderColor(leftFocus, rightFocus);
+  const { lb, rb, border } = getPanelBorderConfig(
+    leftFocus,
+    rightFocus,
+    theme,
+    accent,
+  );
+  const mb = getCenterBorderColor(leftFocus, rightFocus, accent);
   const ctx: PanelRenderCtx = {
     leftRows,
     leftW,
@@ -200,6 +212,7 @@ function shouldRenderSplitRight(
   return !!(config.rightSplit && hasSplitRightDims(dims));
 }
 
+
 export function renderPanelContent(
   theme: Theme,
   config: SplitPanelConfig,
@@ -238,6 +251,7 @@ function buildSplitParams(
     rightFocus: config.rightFocus,
     rightBottomTitle: config.rightBottomTitle ?? " Preview",
     theme,
+    accent: config.borderAccent,
   };
 }
 
@@ -258,5 +272,6 @@ function buildSimpleParams(
     leftFocus: config.leftFocus,
     rightFocus: config.rightFocus,
     theme,
+    accent: config.borderAccent,
   };
 }

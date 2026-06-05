@@ -1,7 +1,8 @@
 import { truncateToWidth, type Component } from "@earendil-works/pi-tui";
 import type { Theme } from "@earendil-works/pi-coding-agent";
-import { renderEmptyRow, renderEmptyRowWithReset } from "../formatting/text";
+import { renderEmptyRow } from "../../../../shared/split-panel/text";
 import { ensureWidth, truncateAnsi } from "../../../../shared/format/ansi-text";
+
 export function createEmptyChangeRow(message: string, theme: Theme): Component {
   return {
     render(width: number): string[] {
@@ -11,14 +12,7 @@ export function createEmptyChangeRow(message: string, theme: Theme): Component {
     invalidate(): void {},
   };
 }
-export function createEmptyDiffRow(message: string, theme: Theme): Component {
-  return {
-    render(width: number): string[] {
-      return [renderEmptyRowWithReset(message, width, theme)];
-    },
-    invalidate(): void {},
-  };
-}
+
 export function createEmptyFileChangeRow(
   message: string,
   theme: Theme,
@@ -30,6 +24,7 @@ export function createEmptyFileChangeRow(
     invalidate(): void {},
   };
 }
+
 function renderEmptyFileChangeLine(
   message: string,
   width: number,

@@ -18,6 +18,7 @@ function renderHeader(
   dims: SplitPanelDimensions,
 ): string[] {
   const { leftW, rightW } = dims;
+  const accent = config.borderAccent;
   return [
     renderTopBorder({
       leftW,
@@ -25,6 +26,7 @@ function renderHeader(
       leftFocus: config.leftFocus,
       rightFocus: config.rightFocus,
       theme,
+      accent,
     }),
     renderTitleRow({
       leftTitle: config.leftTitle,
@@ -34,6 +36,7 @@ function renderHeader(
       leftFocus: config.leftFocus,
       rightFocus: config.rightFocus,
       theme,
+      accent,
     }),
     renderSeparatorRow({
       leftW,
@@ -41,9 +44,11 @@ function renderHeader(
       leftFocus: config.leftFocus,
       rightFocus: config.rightFocus,
       theme,
+      accent,
     }),
   ];
 }
+
 
 export function renderSplitPanel(
   theme: Theme,
@@ -60,6 +65,7 @@ export function renderSplitPanel(
     leftFocus: config.leftFocus,
     rightFocus: config.rightFocus,
     theme,
+    accent: config.borderAccent,
   });
 
   return [...header, ...content, ...bottom];

@@ -1,22 +1,46 @@
-import { pad } from "../../../../../shared/format/ansi-text";
-import { BOX } from "../../ui/frame";
+import type { Theme } from "@earendil-works/pi-coding-agent";
+import { pad } from "../../format/ansi-text";
+import { BOX } from "../../rendering/box";
+import {
+  createBorderFn,
+  createFocusedRowRenderer,
+  getBorderColor,
+  getCenterBorderColor,
+} from "./border-rendering";
 import type {
+  FocusedRowArgs,
   TopBorderArgs,
   TitleRowArgs,
   SeparatorRowArgs,
   BottomBorderArgs,
 } from "./types";
-import {
-  createBorderFn,
-  getBorderColor,
-  getCenterBorderColor,
-  createFocusedRowRenderer,
-} from "./border-rendering";
+
+
+interface FocusedChromeBase {
+  leftFocus: boolean | undefined;
+  rightFocus: boolean | undefined;
+  theme: Theme;
+  accent?: TopBorderArgs["accent"];
+}
+
+
+function renderFocusedChromeRow(
+  base: FocusedChromeBase,
+  row: FocusedRowArgs,
+): string {
+  const renderRow = createFocusedRowRenderer(
+    base.leftFocus,
+    base.rightFocus,
+    base.theme,
+    base.accent,
+  );
+  return renderRow(row);
+}
+
 
 export function renderTopBorder(args: TopBorderArgs): string {
-  const { leftW, rightW, leftFocus, rightFocus, theme } = args;
-  const renderRow = createFocusedRowRenderer(leftFocus, rightFocus, theme);
-  return renderRow({
+  const { leftW, rightW } = args;
+  return renderFocusedChromeRow(args, {
     leftStart: BOX.topLeft,
     leftContent: BOX.horizontal.repeat(leftW),
     middle: BOX.teeDown,
@@ -25,23 +49,22 @@ export function renderTopBorder(args: TopBorderArgs): string {
   });
 }
 
+
 export function renderTitleRow(args: TitleRowArgs): string {
-  const { leftTitle, rightTitle, leftW, rightW, leftFocus, rightFocus, theme } =
-    args;
-  const renderRow = createFocusedRowRenderer(leftFocus, rightFocus, theme);
-  return renderRow({
+  const { leftTitle, rightTitle, leftW, rightW } = args;
+  return renderFocusedChromeRow(args, {
     leftStart: BOX.vertical,
-    leftContent: theme.fg("accent", pad(leftTitle, leftW)),
+    leftContent: args.theme.fg("accent", pad(leftTitle, leftW)),
     middle: BOX.vertical,
-    rightContent: theme.fg("accent", pad(rightTitle, rightW)),
+    rightContent: args.theme.fg("accent", pad(rightTitle, rightW)),
     rightEnd: BOX.vertical,
   });
 }
 
+
 export function renderSeparatorRow(args: SeparatorRowArgs): string {
-  const { leftW, rightW, leftFocus, rightFocus, theme } = args;
-  const renderRow = createFocusedRowRenderer(leftFocus, rightFocus, theme);
-  return renderRow({
+  const { leftW, rightW } = args;
+  return renderFocusedChromeRow(args, {
     leftStart: BOX.teeLeft,
     leftContent: BOX.horizontal.repeat(leftW),
     middle: BOX.cross,
@@ -50,12 +73,14 @@ export function renderSeparatorRow(args: SeparatorRowArgs): string {
   });
 }
 
+
 export function renderBottomBorder(args: BottomBorderArgs): string[] {
-  const { leftW, rightW, helpText, leftFocus, rightFocus, theme } = args;
+  const { leftW, rightW, helpText, leftFocus, rightFocus, theme, accent } =
+    args;
   const border = createBorderFn(theme);
-  const lb = getBorderColor(leftFocus);
-  const rb = getBorderColor(rightFocus);
-  const separatorMb = getCenterBorderColor(leftFocus, rightFocus);
+  const lb = getBorderColor(leftFocus, accent);
+  const rb = getBorderColor(rightFocus, accent);
+  const separatorMb = getCenterBorderColor(leftFocus, rightFocus, accent);
   const separator =
     border(lb, BOX.teeLeft) +
     border(lb, BOX.horizontal.repeat(leftW)) +

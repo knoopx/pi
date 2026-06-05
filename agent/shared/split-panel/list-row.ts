@@ -1,7 +1,8 @@
 import type { Theme } from "@earendil-works/pi-coding-agent";
-import { applySelectionBackground } from "../formatting/text";
-import { truncateAnsi } from "../../../../shared/format/ansi-text";
-import { Row } from "../row";
+import { truncateAnsi } from "../format/ansi-text";
+import { Row } from "./row";
+import { applySelectionBackground } from "./text";
+
 interface ListRowProps {
   text: string;
   width: number;
@@ -9,6 +10,8 @@ interface ListRowProps {
   isCurrent?: boolean;
   theme?: Theme;
 }
+
+
 export class ListRow extends Row<Omit<ListRowProps, "width">> {
   protected renderLine(width: number): string {
     const truncated = truncateAnsi(this.props.text, width);
@@ -16,11 +19,15 @@ export class ListRow extends Row<Omit<ListRowProps, "width">> {
   }
 
   private applyRowStyle(truncated: string, width: number): string {
-    if (this.props.isSelected && this.props.theme) {
-      return this.renderSelected(truncated, width, this.props.theme);
+    const theme = this.props.theme;
+    if (!theme) {
+      return truncated;
     }
-    if (this.props.isCurrent && this.props.theme) {
-      return this.props.theme.fg("warning", truncated);
+    if (this.props.isSelected) {
+      return this.renderSelected(truncated, width, theme);
+    }
+    if (this.props.isCurrent) {
+      return this.renderCurrent(truncated, theme);
     }
     return truncated;
   }
@@ -32,5 +39,9 @@ export class ListRow extends Row<Omit<ListRowProps, "width">> {
   ): string {
     const styled = theme.fg("accent", theme.bold(truncated));
     return applySelectionBackground(styled, width, theme);
+  }
+
+  private renderCurrent(truncated: string, theme: Theme): string {
+    return theme.fg("warning", truncated);
   }
 }

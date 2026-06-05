@@ -1,6 +1,7 @@
 import type { Theme } from "@earendil-works/pi-coding-agent";
 import stringWidth from "string-width";
-import { ensureWidth } from "../../../../shared/format/ansi-text";
+import { ensureWidth } from "../format/ansi-text";
+
 
 export function applySelectionBackground(
   styledText: string,
@@ -12,6 +13,7 @@ export function applySelectionBackground(
   return theme.bg("selectedBg", styledText + " ".repeat(padding));
 }
 
+
 export function renderEmptyRow(
   message: string,
   width: number,
@@ -21,6 +23,7 @@ export function renderEmptyRow(
   return ensureWidth(text, width);
 }
 
+
 export function renderEmptyRowWithReset(
   message: string,
   width: number,
@@ -28,6 +31,7 @@ export function renderEmptyRowWithReset(
 ): string {
   return "\x1b[0m" + renderEmptyRow(message, width, theme);
 }
+
 
 export function getVisibleItems<T>(
   items: T[],
