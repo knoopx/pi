@@ -60,14 +60,6 @@ Reorder changes interactively by dragging them up/down in a split-panel view. Pr
 
 **Keys:** `↑/↓` move target · `Enter` apply · `Esc` cancel
 
-### TODOs
-
-Browse TODO/FIXME/HACK/XXX comments via ast-grep AST comment matching, with source preview that scrolls to the comment.
-
-![TODOs](screenshots/todos.png)
-
-**Keys:** `↑/↓` navigate · `Enter` select · `Ctrl+T` inspect · `Ctrl+I` insert `path:line comment` · `Type` filter by text or path · `Esc` exit
-
 ### Bookmarks
 
 Fuzzy picker for bookmarks in `name@remote` format. Create new changes from bookmarks, forget, push bookmarks (`name@remote`), git fetch.
@@ -115,7 +107,6 @@ Browse and restore/undo jujutsu operations.
 | `/search [query]`        | Fuzzy-search across all files with source preview |
 | `/files [query]`         | Browse files with syntax-highlighted preview      |
 | `/symbols [query]`       | Browse code symbols with source preview           |
-| `/todos [query]`         | Browse TODO/FIXME/HACK/XXX comments               |
 | `/bookmarks`             | Browse bookmarks in `name@remote` format          |
 | `/changes`               | Browse mutable jujutsu changes                    |
 | `/oplog`                 | Browse jujutsu operation log                      |

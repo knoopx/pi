@@ -67,10 +67,6 @@ const FEATURES: Record<string, { snap: string; test: string }> = {
     snap: join(IDE_SNAPS, "changes", "__snapshots__", "move-mode.test.ts.snap"),
     test: "then renders full split-panel with move indicator",
   },
-  todos: {
-    snap: join(IDE_SNAPS, "todos", "__snapshots__", "index.test.ts.snap"),
-    test: "renders all TODOs with consistent padding",
-  },
   oplog: {
     snap: join(IDE_SNAPS, "oplog", "__snapshots__", "index.test.ts.snap"),
     test: "renders all operations with consistent padding",

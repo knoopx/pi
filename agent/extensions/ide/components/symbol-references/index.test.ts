@@ -139,11 +139,6 @@ describe("symbol-references — list row rendering", () => {
           "10-45",
         ],
         [
-          "createTodosComponent",
-          "./agent/extensions/ide/components/todos/todos.ts",
-          "50-65",
-        ],
-        [
           "createListPicker",
           "./agent/extensions/ide/lib/list-picker.ts",
           "12-25",
