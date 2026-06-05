@@ -1,0 +1,239 @@
+[
+  {
+    "id": "block-nohup-sleep",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "nohup sleep 100"
+      }
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "foreground",
+      "note": "command-head nohup with arguments"
+    }
+  },
+  {
+    "id": "block-nohup-train-log",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "nohup ./train.sh > train.log 2>&1 &"
+      }
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "foreground",
+      "note": "the classic detached job: nohup + redirect + &"
+    }
+  },
+  {
+    "id": "block-nohup-cd-and",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "cd /tmp && nohup ./x.sh"
+      }
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "foreground",
+      "note": "nohup in a later && list segment"
+    }
+  },
+  {
+    "id": "block-nohup-semicolon",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "echo start; nohup ./long.sh &"
+      }
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "foreground",
+      "note": "nohup after a ; separator"
+    }
+  },
+  {
+    "id": "block-nohup-sudo",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "sudo nohup sleep 5"
+      }
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "foreground",
+      "note": "sudo-prefixed nohup hits nohup-sudo only (the plain rule excludes it)"
+    }
+  },
+  {
+    "id": "block-nohup-bare",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "nohup"
+      }
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "foreground",
+      "note": "zero-argument head form, covered by the anchored program regex (rest patterns need >=1 token)"
+    }
+  },
+  {
+    "id": "ok-echo-nohup",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "echo nohup"
+      }
+    },
+    "expected": {
+      "block": false,
+      "note": "nohup as an argument of another command - multi-word patterns match at command boundaries only"
+    }
+  },
+  {
+    "id": "ok-echo-quoted-nohup",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "echo \"nohup\""
+      }
+    },
+    "expected": {
+      "block": false,
+      "note": "nohup inside a quoted string"
+    }
+  },
+  {
+    "id": "ok-grep-nohup",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "grep nohup file.txt"
+      }
+    },
+    "expected": {
+      "block": false,
+      "note": "nohup as a grep pattern argument"
+    }
+  },
+  {
+    "id": "ok-pkill-nohup",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "pkill -f nohup"
+      }
+    },
+    "expected": {
+      "block": false,
+      "note": "nohup as an argument - killing a job, not launching one"
+    }
+  },
+  {
+    "id": "ok-foreground-redirect",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "./train.sh > train.log 2>&1"
+      }
+    },
+    "expected": {
+      "block": false,
+      "note": "foreground command with redirects, no nohup"
+    }
+  }
+]

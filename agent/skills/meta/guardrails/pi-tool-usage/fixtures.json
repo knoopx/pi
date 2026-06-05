@@ -1,0 +1,292 @@
+[
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "duckdb-repl"
+      },
+      "toolCallId": "p5",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "note": "zero-arg form must block (TSV star() = 0..N args; a $$ARGS rest rule cannot express this)",
+      "reason_contains": "duckdb-eval tool directly"
+    },
+    "id": "block-duckdb-repl"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "duckduckgo-search foo"
+      },
+      "toolCallId": "p1",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "duckduckgo-search tool directly"
+    },
+    "id": "block-duckduckgo-search"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "gh-search-code foo"
+      },
+      "toolCallId": "p3",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "sg-search-code tool directly"
+    },
+    "id": "block-gh-search-code"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "gh-search-repos foo"
+      },
+      "toolCallId": "p4",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "gh search repos"
+    },
+    "id": "block-gh-search-repos"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "grep -R 'foo' /home/"
+      },
+      "toolCallId": "p10",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "note": "-R variant + /home/ root; the root rule's token-anchored / must not fire on the / inside /home/",
+      "reason_contains": "specific path"
+    },
+    "id": "block-grep-R-home"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "grep -r 'foo' /"
+      },
+      "toolCallId": "p9",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "note": "root path token; -r and -R are covered by the same rule",
+      "reason_contains": "project path"
+    },
+    "id": "block-grep-r-root"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "npm-search-packages foo"
+      },
+      "toolCallId": "p7",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "npm-search-packages tool directly"
+    },
+    "id": "block-npm-search-packages"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "nu-repl"
+      },
+      "toolCallId": "p6",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "note": "zero-arg form must block",
+      "reason_contains": "nu-eval tool directly"
+    },
+    "id": "block-nu-repl"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "pypi-search-packages foo"
+      },
+      "toolCallId": "p8",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "pypi-search-packages tool directly"
+    },
+    "id": "block-pypi-search-packages"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "transcribe file.mp3"
+      },
+      "toolCallId": "p2",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "transcribe-audio skill directly"
+    },
+    "id": "block-transcribe"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "echo nu-repl"
+      },
+      "toolCallId": "p12",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "pi-tools rules are command-head anchored (SDK seq(word, star) has no leading spread): argument-position nu-repl must NOT block (a single-word literal rule would false-positive here)"
+    },
+    "id": "ok-echo-nu-repl"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "grep 'foo' /"
+      },
+      "toolCallId": "p14",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "without the -r/-R recursive flag the root path is allowed (SDK word(-r|-R) is required in the seq)"
+    },
+    "id": "ok-grep-no-flag-root"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "grep -r 'foo' ./src"
+      },
+      "toolCallId": "p13",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "project-relative path is the recommended alternative; only the four exact root tokens block"
+    },
+    "id": "ok-grep-r-project"
+  }
+]

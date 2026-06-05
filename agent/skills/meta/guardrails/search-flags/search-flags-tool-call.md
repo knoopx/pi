@@ -1,0 +1,14 @@
+---
+name: search-flags-tool-call
+type: hook
+event: tool_call
+command: ./hook.nu
+timeout: 15000
+description: "Blocks bash searches whose search target is a broad filesystem root (/, /home, $HOME, the home dir, ~, /usr, /etc, /var, /tmp, /proc/) and any use of `locate` — whole-filesystem scans — matching the root only as an unquoted argument of the search command within its own pipeline segment, so scoped searches pass; on a hit the call is blocked with a pure block statement naming the blocked roots. Use when guarding bash search commands."
+keywords: [fd, find, grep, rg, locate, root-path, guardrails, hook, tool_call]
+category: Guardrails
+subcategory: Bash
+related:
+  - targeted-file-edits-tool-call
+---
+The `search-flags` guardrail blocks `bash` searches of the broad filesystem roots — `/`, `/home`, and `$HOME` (the home dir, `/home/knoopx`), the system roots `/usr`, `/etc`, `/var`, and `/tmp`, the `/proc/` tree, and the tilde home `~`/`~/` — plus the use of `locate`, which scan the whole filesystem. It guards any `bash` command that passes a broad root as the search target to a search tool (`du`, `fd`, `find`, `grep`, or `rg`) or that runs `locate`. The distinction is BROAD ROOT vs SPECIFIC SCOPED PATH: a search target that IS one of the forbidden roots blocks, while a search target that is a specific subdirectory does not — so `cd` into a deep path followed by a local `grep`/`rg` on `.`/`<subdir>`, or an explicit deep absolute path like `/home/knoopx/Projects` or `/home/knoopx/.pi/agent/...`, is ALLOWED (the `/home` text inside a `cd` argument is not a search target and never matches). Two anchoring conditions make that reliable in `rules.yaml`: (1) ARGUMENT POSITION — an unquoted space must precede the root token (`[\s]["']?TOKEN`), so a `/` or `~` inside a quoted argument (`sed 's/:.*:/ /'`, `awk -F'/'`, `rg -r '$1/$2'`) is never read as a search target; (2) SAME-SEGMENT SPAN — the span between the search word and the target is `(?:'[^'\n]*'|"[^"\n]*"|[^|;&\n'"])*`, which skips each complete quoted argument as one unit and stops at an unquoted `|`, `&`, `;`, or newline, so tokens belonging to other pipeline stages or later statements are out of reach (`grep -rhn "pat" src | sed 's/:.*:/ /'` passes, while `grep -rn "a|b" /home` and `sed 's/:.*:/ /' f | grep x /home` still block). The trailing token boundary `(?:[\s"');&|]|$)` ends the match at whitespace, a closing quote, or a segment terminator. When a rule hits, the block reason is a PURE BLOCK statement that names the blocked roots and offers no alternative tool or path: `blocked(search-flags): Blocked root/home search — do not search within /, /home, or $HOME` (or `Blocked system-root search — do not search within /usr, /etc, /var, or /tmp`). Deeper, more specific sub-paths (e.g. `/home/knoopx/Projects`, `./src`, `/usr/bin`, `~/Projects/...`) are allowed. Use it to keep filesystem searches targeted to a known path instead of whole-filesystem scans.

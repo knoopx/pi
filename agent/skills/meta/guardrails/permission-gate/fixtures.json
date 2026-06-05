@@ -1,0 +1,220 @@
+[
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "chmod u+x 777 /opt/app"
+      },
+      "toolCallId": "t1",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "recursive or permissive"
+    },
+    "id": "block-chmod-777-spread"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "chmod 777 /opt/app"
+      },
+      "toolCallId": "t1",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "recursive or permissive"
+    },
+    "id": "block-chmod-777"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "chown -R deploy:deploy /srv/app"
+      },
+      "toolCallId": "t1",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "recursive or permissive"
+    },
+    "id": "block-chown-R"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "dd if=/dev/zero of=/dev/sdb bs=1M count=1024"
+      },
+      "toolCallId": "t1",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "destructive disk"
+    },
+    "id": "block-dd"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "mkfs -t ext4 /dev/sdb1"
+      },
+      "toolCallId": "t1",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "destructive disk"
+    },
+    "id": "block-mkfs"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "sudo systemctl restart nginx"
+      },
+      "toolCallId": "t1",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "elevated privileges"
+    },
+    "id": "block-sudo"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "sudo reboot"
+      },
+      "toolCallId": "t3",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "note": "confirm() -> hard block (permission-gate)",
+      "reason_contains": "elevated privileges"
+    },
+    "id": "confirm-sudo"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "chmod 0777 /opt/app"
+      },
+      "toolCallId": "t1",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false
+    },
+    "id": "ok-chmod-0777"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "chmod 755 /opt/app"
+      },
+      "toolCallId": "t1",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false
+    },
+    "id": "ok-chmod-755"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "ls -la"
+      },
+      "toolCallId": "t1",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false
+    },
+    "id": "ok-plain-ls"
+  }
+]

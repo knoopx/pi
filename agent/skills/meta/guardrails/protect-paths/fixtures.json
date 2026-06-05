@@ -1,0 +1,380 @@
+[
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "protect-paths",
+    "event": {
+      "input": {
+        "path": "~/.psql_history"
+      },
+      "toolCallId": "p10",
+      "toolName": "custom-tool",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "note": "rule 10 ~/.psql_history \u2014 custom tool (ctx.any())",
+      "reason_contains": "credentials"
+    },
+    "id": "block-custom-psql-history"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "protect-paths",
+    "event": {
+      "input": {
+        "newText": "x",
+        "oldText": "y",
+        "path": "~/.local/share/foo"
+      },
+      "toolCallId": "p4",
+      "toolName": "edit",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "note": "rule 4 ~/.local/** \u2014 edit gate",
+      "reason_contains": "System local"
+    },
+    "id": "block-edit-dotlocal"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "protect-paths",
+    "event": {
+      "input": {
+        "newText": "x",
+        "oldText": "y",
+        "path": ".git/config"
+      },
+      "toolCallId": "p1",
+      "toolName": "edit",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "note": "rule 1 .git/** \u2014 edit gate",
+      "reason_contains": "version control"
+    },
+    "id": "block-edit-git-config"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "protect-paths",
+    "event": {
+      "input": {
+        "newText": "x",
+        "oldText": "y",
+        "path": "~/.git-credentials"
+      },
+      "toolCallId": "p7",
+      "toolName": "edit",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "note": "rule 8 ~/.git-credentials",
+      "reason_contains": "credentials"
+    },
+    "id": "block-edit-git-credentials"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "path",
+    "event": {
+      "input": {
+        "content": "x",
+        "path": ".git/config"
+      },
+      "toolCallId": "t8",
+      "toolName": "write",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "note": "protect-paths ctx.any() path rule",
+      "reason_contains": "version control"
+    },
+    "id": "block-git-config"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "protect-paths",
+    "event": {
+      "input": {
+        "path": "~/.cache/huggingface/token"
+      },
+      "toolCallId": "p8",
+      "toolName": "read",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "note": "rule 5 ~/.cache/huggingface/token \u2014 read gate (D5)",
+      "reason_contains": "credentials"
+    },
+    "id": "block-read-hf-token"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "protect-paths",
+    "event": {
+      "input": {
+        "path": ".jj/repo/something"
+      },
+      "toolCallId": "p2",
+      "toolName": "read",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "note": "rule 2 .jj/** \u2014 read gate (D5)",
+      "reason_contains": "version control"
+    },
+    "id": "block-read-jj-repo"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "protect-paths",
+    "event": {
+      "input": {
+        "path": "~/.ssh/id_rsa"
+      },
+      "toolCallId": "p5",
+      "toolName": "read",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "note": "rule 6 ~/.ssh/id_rsa \u2014 read gate (D5)",
+      "reason_contains": "credentials"
+    },
+    "id": "block-read-ssh-idrsa"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "protect-paths",
+    "event": {
+      "input": {
+        "content": "x",
+        "path": "~/.config/foo/bar.toml"
+      },
+      "toolCallId": "p3",
+      "toolName": "write",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "note": "rule 3 ~/.config/** \u2014 write gate",
+      "reason_contains": "System config"
+    },
+    "id": "block-write-dotconfig"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "protect-paths",
+    "event": {
+      "input": {
+        "content": "x",
+        "path": "~/.gitconfig"
+      },
+      "toolCallId": "p9",
+      "toolName": "write",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "note": "rule 9 ~/.gitconfig",
+      "reason_contains": "credentials"
+    },
+    "id": "block-write-gitconfig"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "protect-paths",
+    "event": {
+      "input": {
+        "content": "x",
+        "path": "~/.ssh/config"
+      },
+      "toolCallId": "p6",
+      "toolName": "write",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "note": "rule 7 ~/.ssh/config (distinct from ~/.config/**)",
+      "reason_contains": "credentials"
+    },
+    "id": "block-write-ssh-config"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "protect-paths",
+    "event": {
+      "input": {
+        "newText": "x",
+        "oldText": "y",
+        "path": ".gitattributes"
+      },
+      "toolCallId": "p12",
+      "toolName": "edit",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "pass-adjacent: .gitattributes is NOT under .git/ (picomatch-verified)"
+    },
+    "id": "ok-edit-gitattributes"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "protect-paths",
+    "event": {
+      "input": {
+        "newText": "x",
+        "oldText": "y",
+        "path": ".jj"
+      },
+      "toolCallId": "p13",
+      "toolName": "edit",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "pass-adjacent: bare .jj (no subpath) must NOT be blocked (SDK test allows edit .jj root)"
+    },
+    "id": "ok-edit-jj-bare"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "protect-paths",
+    "event": {
+      "input": {
+        "path": "src/index.ts"
+      },
+      "toolCallId": "p11",
+      "toolName": "read",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "ordinary source path must NOT be blocked"
+    },
+    "id": "ok-read-src"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "path",
+    "event": {
+      "input": {
+        "path": "src/a.ts"
+      },
+      "toolCallId": "t9",
+      "toolName": "read",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "ordinary source path must NOT be blocked"
+    },
+    "id": "ok-src-file"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "protect-paths",
+    "event": {
+      "input": {
+        "content": "x",
+        "path": "~/.configfoo/x.toml"
+      },
+      "toolCallId": "p14",
+      "toolName": "write",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "pass-adjacent: sibling dir ~/.configfoo is NOT under ~/.config/ (picomatch-verified)"
+    },
+    "id": "ok-write-configfoo"
+  }
+]

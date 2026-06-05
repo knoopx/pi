@@ -1,0 +1,101 @@
+# permission-gate guardrail rules — ast-grep --inline-rules blob for the
+# permission-gate hook (hook.nu).
+# Source: 01-guardrails-rules.tsv rows permission-gate.ts (3 rows, lines
+# 331-333). All three source rules use the SDK's .confirm(msg) action
+# (pre-execution prompt); decision D2 (plan §1.4/§7): the tool_call hook
+# exposes only {block, reason}, so each confirm rule is a HARD BLOCK whose
+# reason carries the prompt text verbatim (== the TSV block_message — all
+# three TSV rows carry the confirm message; none is empty).
+#
+# Plan §4a combinator table: word → literal token, trailing star → $$ARGS,
+# anyOf → separate --- rules, spread → $$ARGS. Verified (ast-grep 0.45.0):
+# rest patterns work only in TRAILING position — a mid-pattern
+# `chmod $$ARGS 777 $$ARGS` matches nothing (tested). So row 333
+# (seq(anyOf(chmod|chown), spread(), anyOf(777|-R), star())) is split:
+#   - literal immediately after the command word → AST patterns (they also
+#     match segment heads like `cd … && chmod 777 …`, like the SDK's
+#     segment-split tokenizer; a single $ARG gap is NOT covered by the
+#     trailing rest, so the literal must sit right after the word);
+#   - spread forms (`chmod u+x 777 …`, bare `chmod 777`) → whole-input
+#     `program`-node regexes with the gh-cli token-anchoring idiom
+#     (`[\s"']` before the literal mirrors the SDK's exact-token word();
+#     `^` anchors the command start, mirroring the SDK's segment starts).
+#
+# Verified (ast-grep 0.45.0, --lang bash, --stdin):
+# - `sudo systemctl restart nginx` blocks (row 331); `reboot` passes.
+# - `dd if=/dev/zero of=/dev/sdb bs=1M count=1024` and
+#   `mkfs -t ext4 /dev/sdb1` block (row 332); `mkfs.ext4 /dev/sdb1`
+#   passes (SDK word("mkfs") is an exact-token match; `mkfs.ext4` is a
+#   different token — faithful, not a gap).
+# - `chmod 777 /opt/app`, `chmod u+x 777 /opt/app`, bare `chmod 777`,
+#   `chmod -R 777 /opt/app`, `chown -R deploy:deploy /srv/app` block
+#   (row 333); `chmod 755 /opt/app`, `chmod 0777 /opt/app`,
+#   `chown deploy /srv/app` pass.
+#
+# Known gaps (documented, same class as the uv zero-arg gap):
+# - bare `sudo` / `dd` / `mkfs` with zero args pass (`$$ARGS` needs >= 1
+#   trailing token).
+# - `cmd && chmod u+x 777 x` (segment + spread combined) passes: the AST
+#   patterns need the literal immediately after the command word, and the
+#   regex rules are anchored at the command start.
+# - matching is case-sensitive (the SDK's word() is case-insensitive),
+#   consistent with the uv/gh-cli skills.
+#
+# YAML scalars are double-quoted, so every regex backslash is doubled
+# (`\s` → `\\s`) — a double-quoted scalar rejects `\s` as an unknown escape.
+
+id: permission-sudo
+language: bash
+rule:
+  pattern: sudo $$ARGS
+message: "elevated privileges. Verify root access is needed"
+---
+id: permission-dd
+language: bash
+rule:
+  pattern: dd $$ARGS
+message: "destructive disk operation. Verify the target device"
+---
+id: permission-mkfs
+language: bash
+rule:
+  pattern: mkfs $$ARGS
+message: "destructive disk operation. Verify the target device"
+---
+id: permission-chmod-777
+language: bash
+rule:
+  pattern: chmod 777 $$ARGS
+message: "recursive or permissive permission change. Verify the path and mode"
+---
+id: permission-chmod-R
+language: bash
+rule:
+  pattern: chmod -R $$ARGS
+message: "recursive or permissive permission change. Verify the path and mode"
+---
+id: permission-chown-777
+language: bash
+rule:
+  pattern: chown 777 $$ARGS
+message: "recursive or permissive permission change. Verify the path and mode"
+---
+id: permission-chown-R
+language: bash
+rule:
+  pattern: chown -R $$ARGS
+message: "recursive or permissive permission change. Verify the path and mode"
+---
+id: permission-chmod-regex
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*chmod\\b.*[\\s\"'](777|-R)\\b"
+message: "recursive or permissive permission change. Verify the path and mode"
+---
+id: permission-chown-regex
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*chown\\b.*[\\s\"'](777|-R)\\b"
+message: "recursive or permissive permission change. Verify the path and mode"

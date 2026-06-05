@@ -1,0 +1,126 @@
+# search-flags guardrail rules — ast-grep --inline-rules blob for the
+# search-flags hook (hook.nu).
+#
+# The hook BLOCKS a search (du/fd/find/grep/rg) whose path argument is a
+# FORBIDDEN BROAD ROOT — the filesystem root `/`, the home tree (`/home`,
+# `$HOME`, the home dir and its expansion), the tilde home (`~`/`~/`), the
+# system roots (`/usr`, `/etc`, `/var`, `/tmp`), or `/proc/` — and any use of
+# `locate` (whole-filesystem scan), when the search actually RUNS (its command
+# word starts a (sub)command). Deeper, more specific sub-paths (e.g.
+# `/home/<user>/Projects`, `./src`, `/usr/bin`, `~/Projects/...`) are ALLOWED.
+#
+# The distinction is BROAD ROOT vs SPECIFIC SCOPED PATH: a search target that
+# IS one of the forbidden roots blocks; a search target that is a specific
+# subdirectory under (or beside) a forbidden root does not. In particular a
+# `cd` into a deep path followed by a local `grep`/`rg` on `.`/`<subdir>` never
+# matches, because the search target after the command word is relative — the
+# home-tree text in the `cd` argument sits BEFORE the search word and is not
+# reachable by the span after it.
+#
+# The root/home/tilde rules share ONE pure-block message (names the blocked
+# roots and deliberately offers NO alternative tool or path — no "use the
+# built-in find or grep tool with a project path like ..." — that phrasing was
+# removed). All root/home/tilde rules share one message:
+#   Blocked root/home search — do not search within /, /home, or $HOME
+# The system-root rule has its own message:
+#   Blocked system-root search — do not search within /usr, /etc, /var, or /tmp
+#
+# The home-tree rule (sf-home) matches a search target that is the literal
+# unexpanded `$HOME` token OR an exact `/home` / home-dir token. Deeper
+# sub-paths such as /home/<user>/Projects, /home/<user>/.pi/agent/..., or
+# /usr/bin are NOT matched — only the broad root token itself blocks.
+#
+# $HOME ENCODING: ast-grep treats `$VAR` in rule messages as metavariable
+# interpolation and would strip `$HOME` from the emitted message. So the YAML
+# stores a `DOLLAR_HOME` sentinel in the message; the handler (hook.nu)
+# restores the literal `$HOME` before emitting the block reason.
+#
+# Boundary-anchored matching: the search command word is matched only at a
+# COMMAND BOUNDARY — the start of the command, after a shell control operator
+# (`;`, `&`, `|`), after `sudo`, or after a real newline. This catches wrapped /
+# segmented shapes (`cd /x && find /`, `echo a; grep x /home`, multi-line
+# scripts) without matching a search word inside a quoted string or heredoc body.
+#
+# Boundary prefix (shared by all rules):
+#   (^\\s*|[;&|]\\s*|sudo\\s+|\\n\\s*)
+#
+# ARGUMENT SPAN — replaces the old unbounded `.*` between the command word and
+# the path token. `.*` was too greedy in two ways, and each produced false
+# positives on ordinary scoped commands, e.g.
+#   cd <home>/Projects/proj && grep -rhn "pat" src | sed 's/:.*:/ /' | sort -u
+# (a) it crossed UNQUOTED shell operators (`|`, `&&`, `;`), so it reached tokens
+#     belonging to LATER pipeline stages rather than to the search command — the
+#     sed delimiters in `'s/:.*:/ /'` sit one stage later, and their
+#     space-delimited `/` read as a bare `/` search target;
+# (b) it ran THROUGH quoted arguments, so delimiter characters inside quotes
+#     (sed `s/x/y/`, awk programs, regex patterns) read as path tokens.
+# The span walks only complete quoted arguments and unquoted non-operator text,
+# so it stays inside the search command's own segment:
+#   (?:'[^'\n]*'|"[^"\n]*"|[^|;&\n'"])*
+#   - a complete single- or double-quoted argument is skipped as one unit, so
+#     nothing inside quotes can be read as a path token;
+#   - an unquoted `|`, `&`, `;` or a real newline ENDS the segment, so later
+#     pipeline stages and later statements are out of reach.
+#
+# Path token, at ARGUMENT POSITION (the tail of every rule):
+#   [\s]["']?TOKEN(?:[\s"');&|]|$)
+#   - `[\s]` — an UNQUOTED space must precede the token, i.e. the token sits at
+#     an argument position of the search command (the old `[\s"']` prefix let the
+#     quote that OPENS a later argument stand in for that space — the cause of
+#     the sed false positive above);
+#   - `["']?` — still allows a quoted root argument (`find "/"`, `grep -r "$HOME"`);
+#   - the trailing class requires the token to END right there (whitespace, a
+#     closing quote, a segment terminator, or end of text), which is what keeps
+#     `/home/<user>/Projects`, `/tmp/foo` and `~/Projects/` ALLOWED.
+#
+# Encoding (ast-grep 0.45.x --lang bash --stdin): each rule is a program-node
+# regex (kind: program + regex:); the regex uses no look-around. Broad-root
+# tokens are matched as exact tokens:
+#   - `/`            : exact token (allows /tmp, ./src, ...)
+#   - `$HOME`        : literal `$HOME` (quoted or bare)
+#   - `/home`        : exact tree root (allows /home/<user>/Projects, /home/<user>)
+#   - home dir       : its expansion (allowed: <home>/Projects)
+#   - `~` / `~/`     : exact home tilde token (allows ~/Projects/...)
+#   - `/usr`,`/etc`,`/var`,`/tmp` : system roots as exact tokens (allows /usr/bin, /etc/ssl, ...)
+
+id: sf-root
+language: bash
+rule:
+  kind: program
+  regex: "(^\\s*|[;&|]\\s*|sudo\\s+|\\n\\s*)(du|fd|find|grep|rg)\\b(?:'[^'\\n]*'|\"[^\"\\n]*\"|[^|;&\\n'\"])*[\\s][\"']?/(?:[\\s\"');&|]|$)"
+message: "Blocked root/home search — do not search within /, /home, or DOLLAR_HOME"
+---
+id: sf-home
+language: bash
+rule:
+  kind: program
+  regex: "(^\\s*|[;&|]\\s*|sudo\\s+|\\n\\s*)(du|fd|find|grep|rg)\\b(?:'[^'\\n]*'|\"[^\"\\n]*\"|[^|;&\\n'\"])*[\\s][\"']?(\\$HOME|\\/(home|home\\/knoopx)\\/?)(?:[\\s\"');&|]|$)"
+message: "Blocked root/home search — do not search within /, /home, or DOLLAR_HOME"
+---
+id: sf-tilde
+language: bash
+rule:
+  kind: program
+  regex: "(^\\s*|[;&|]\\s*|sudo\\s+|\\n\\s*)(du|fd|find|grep|rg)\\b(?:'[^'\\n]*'|\"[^\"\\n]*\"|[^|;&\\n'\"])*[\\s][\"']?~\\/?(?:[\\s\"');&|]|$)"
+message: "Blocked root/home search — do not search within /, /home, or DOLLAR_HOME"
+---
+id: sf-proc
+language: bash
+rule:
+  kind: program
+  regex: "(^\\s*|[;&|]\\s*|sudo\\s+|\\n\\s*)(fd|find|grep|rg)\\b(?:'[^'\\n]*'|\"[^\"\\n]*\"|[^|;&\\n'\"])*[\\s][\"']?/proc/"
+message: "Blocked /proc/ sweep — do not search within /proc/ broadly"
+---
+id: sf-sysroots
+language: bash
+rule:
+  kind: program
+  regex: "(^\\s*|[;&|]\\s*|sudo\\s+|\\n\\s*)(du|fd|find|grep|rg)\\b(?:'[^'\\n]*'|\"[^\"\\n]*\"|[^|;&\\n'\"])*[\\s][\"']?\\/(usr|etc|var|tmp)\\/?(?:[\\s\"');&|]|$)"
+message: "Blocked system-root search — do not search within /usr, /etc, /var, or /tmp"
+---
+id: sf-locate
+language: bash
+rule:
+  kind: program
+  regex: "(^\\s*|[;&|]\\s*|sudo\\s+|\\n\\s*)locate\\b"
+message: "Blocked `locate` — do not scan the entire filesystem"

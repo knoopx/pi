@@ -1,0 +1,117 @@
+[
+  {
+    "context": {
+      "cwd": "/home/knoopx/.pi/agent",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "resolved-home-paths",
+    "event": {
+      "input": {
+        "newText": "const HOME = \"/home/knoopx\"",
+        "oldText": "const HOME = \"~\"",
+        "path": "skills/engineering/src/settings.ts"
+      },
+      "toolCallId": "t02",
+      "toolName": "edit",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "hardcoded absolute path to the home directory"
+    },
+    "id": "block-edit-home-path"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx/.pi/agent",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "resolved-home-paths",
+    "event": {
+      "input": {
+        "content": "# data root\nlet data = \"/home/knoopx/.local/share/app/data\"\nopen $data\n",
+        "path": "skills/engineering/config/paths.nu"
+      },
+      "toolCallId": "t01",
+      "toolName": "write",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "hardcoded absolute path to the home directory"
+    },
+    "id": "block-write-home-path"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "resolved-home-paths",
+    "event": {
+      "input": {
+        "command": "ls /home/knoopx/.pi/agent/skills"
+      },
+      "toolCallId": "t04",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "bash tool is outside the write/edit gate \u2014 home path in a command is not this hook's concern"
+    },
+    "id": "ok-bash-home-path"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "resolved-home-paths",
+    "event": {
+      "input": {
+        "content": "# data root, resolved at runtime\nlet data = $env.HOME + \"/.local/share/app/data\"\nlet rel = \"parts/bolt.py\"\n",
+        "path": "config/paths.nu"
+      },
+      "toolCallId": "t03",
+      "toolName": "write",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "relative path and $env.HOME reference \u2014 no literal home path in the body"
+    },
+    "id": "ok-write-relative"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "resolved-home-paths",
+    "event": {
+      "input": {
+        "content": "# protocol inventory\nlet src = \"/home/knoopx/.local/state/pi/01a067d0/artifacts/protocol-inventory.tsv\"\nopen $src\n",
+        "path": ".local/state/pi/01a067d0/artifacts/protocol-inventory.tsv"
+      },
+      "toolCallId": "t05",
+      "toolName": "write",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "target path is outside the skills tree \u2014 home path in content is allowed for runtime artifacts"
+    },
+    "id": "ok-write-state-artifacts"
+  }
+]

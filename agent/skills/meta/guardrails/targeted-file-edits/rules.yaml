@@ -1,0 +1,16 @@
+# targeted-file-edits guardrail rules — ast-grep --inline-rules blob for the
+# targeted-file-edits hook (hook.nu). Split from bash-misc 2026-08-30, one
+# guardrail domain per content (naming-conventions).
+id: find-exec-sed
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*find\\s+(?:\\S+\\s+)*-exec\\s+sed\\s+-i(\\s|$)"
+message: "Edit files individually using the `edit` tool — read the file first, then apply targeted changes with exact `oldText`/`newText` replacements"
+---
+id: grep-pipe-sed
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*grep\\s+(?:\\S+\\s+)*-rl(\\s|$)[^|]*\\|\\s*xargs\\s+sed\\s+-i(\\s|$)|^\\s*grep\\s+(?:\\S+\\s+)*-r(\\s+|$)(?:\\S+\\s+)*-l(\\s|$)[^|]*\\|\\s*xargs\\s+sed\\s+-i(\\s|$)|^\\s*grep\\s+(?:\\S+\\s+)*-l(\\s+|$)(?:\\S+\\s+)*-r(\\s|$)[^|]*\\|\\s*xargs\\s+sed\\s+-i(\\s|$)"
+message: "Edit files individually using the `edit` tool — read the file first, then apply targeted changes with exact `oldText`/`newText` replacements"

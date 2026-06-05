@@ -1,0 +1,42 @@
+# nohup guardrail rules — ast-grep --inline-rules blob for the
+# nohup hook (hook.nu). One guardrail domain per content (naming-conventions).
+#
+# Encoding choices:
+# - `pattern: nohup $$$` (multi-word pattern with rest args) matches only at
+#   command boundaries, so `cd x && nohup y` blocks while `echo nohup` and
+#   `grep nohup file` pass (a single-word literal pattern WOULD match
+#   argument positions — see the uv domain's note on that).
+# - The rest pattern needs >=1 trailing token, so the zero-arg head form is
+#   covered by the anchored `kind: program` regex (same command-head
+#   anchoring trick as the pi-tool-usage domain).
+# - `sudo nohup ...` is its own rule and the plain rule excludes it with
+#   `not: {inside: ...}`, so a hit reports exactly one message.
+#
+# Verified (ast-grep 0.51.0, --lang bash, --stdin):
+# - Block: `nohup sleep 100`, `nohup ./train.sh > log 2>&1 &`,
+#   `cd /tmp && nohup ./x.sh`, `nohup`, `sudo nohup sleep 5`.
+# - Pass: `echo nohup`, `echo "nohup"`, `grep nohup file.txt`,
+#   `pkill -f nohup`, `sleep 100 &`.
+
+id: nohup
+language: bash
+rule:
+  all:
+    - pattern: nohup $$$
+    - not:
+        inside:
+          pattern: sudo nohup $$$
+message: "Run the command in the foreground instead — `nohup` background jobs are not allowed"
+---
+id: nohup-sudo
+language: bash
+rule:
+  pattern: sudo nohup $$$
+message: "Run the command in the foreground instead — `nohup` background jobs are not allowed"
+---
+id: nohup-bare
+language: bash
+rule:
+  kind: program
+  regex: "(?m)^\\s*(sudo\\s+)?nohup\\s*$"
+message: "Run the command in the foreground instead — `nohup` background jobs are not allowed"

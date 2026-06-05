@@ -1,0 +1,225 @@
+[
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "find . -name '*.ts' -exec sed -i 's/foo/bar/' {} +"
+      },
+      "toolCallId": "bm35",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "Edit files individually",
+      "note": "double-fire: find-exec-sed rule + the sed contains literal (the source fires both too)"
+    },
+    "id": "block-find-exec-sed"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "grep -l -r 'pattern' . | xargs sed -i 's/a/b/'"
+      },
+      "toolCallId": "bm40",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "Edit files individually",
+      "note": "stateful pipe matcher (-l then -r, reversed flag order)"
+    },
+    "id": "block-grep-l-r-pipe-sed"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "grep -rl foo . | xargs sed -i 's/a/b/'"
+      },
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "edit"
+    },
+    "id": "block-grep-pipe-sed"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "grep -r -l 'pattern' . | xargs sed -i 's/a/b/'"
+      },
+      "toolCallId": "bm39",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "Edit files individually",
+      "note": "stateful pipe matcher (-r then -l, separated flags)"
+    },
+    "id": "block-grep-r-l-pipe-sed"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "grep -rl 'foo' . | xargs sed -i 's/foo/bar/'"
+      },
+      "toolCallId": "bm38",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "Edit files individually",
+      "note": "stateful pipe matcher (-rl form); the sed literal also fires"
+    },
+    "id": "block-grep-rl-pipe-sed"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "find . -name '*.ts' -exec cat {} +"
+      },
+      "toolCallId": "bm37",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "-exec with a non-sed command is fine"
+    },
+    "id": "ok-find-exec-cat"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "find . -name '*.ts'"
+      },
+      "toolCallId": "bm36",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "plain find without sed is fine here (see pi-tool-usage / search-flags for find-tool guidance)"
+    },
+    "id": "ok-find-plain"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "grep -rl 'foo' . | xargs cat"
+      },
+      "toolCallId": "bm41",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "xargs without sed -i is fine"
+    },
+    "id": "ok-grep-pipe-cat"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "grep -r 'pattern' ."
+      },
+      "toolCallId": "bm42",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "no -l, no pipe, no sed"
+    },
+    "id": "ok-grep-r"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "grep 'pattern' file.txt"
+      },
+      "toolCallId": "bm14",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "grep is not guarded by bash-misc (see pi-tool-usage / search-flags skills)"
+    },
+    "id": "ok-grep"
+  }
+]

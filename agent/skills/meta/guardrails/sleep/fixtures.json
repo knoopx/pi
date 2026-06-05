@@ -1,0 +1,304 @@
+[
+  {
+    "id": "block-sleep-5",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "sleep 5"
+      }
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "poll the real condition",
+      "note": "command-head sleep with an argument"
+    }
+  },
+  {
+    "id": "block-sleep-fractional",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "sleep 0.5"
+      }
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "poll the real condition",
+      "note": "fractional duration"
+    }
+  },
+  {
+    "id": "block-sleep-bare",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "sleep"
+      }
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "poll the real condition",
+      "note": "zero-argument head form, covered by the anchored program regex (rest patterns need >=1 token)"
+    }
+  },
+  {
+    "id": "block-sleep-and-chain",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "cd /tmp && sleep 2 && curl -s localhost:8080"
+      }
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "poll the real condition",
+      "note": "sleep in a later && segment"
+    }
+  },
+  {
+    "id": "block-sleep-command-substitution",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "result=$(sleep 2; cat out.txt)"
+      }
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "poll the real condition",
+      "note": "sleep inside a command substitution"
+    }
+  },
+  {
+    "id": "block-sleep-pipe",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "echo x | sleep 2"
+      }
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "poll the real condition",
+      "note": "sleep as a pipeline stage"
+    }
+  },
+  {
+    "id": "block-sleep-subshell",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "(sleep 3)"
+      }
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "poll the real condition",
+      "note": "sleep inside a subshell"
+    }
+  },
+  {
+    "id": "block-sleep-loop",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "for i in 1 2; do sleep 1; done"
+      }
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "poll the real condition",
+      "note": "sleep in a loop body - polling-by-sleep pattern"
+    }
+  },
+  {
+    "id": "ok-echo-sleep",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "echo sleep"
+      }
+    },
+    "expected": {
+      "block": false,
+      "note": "sleep as an argument of another command - multi-word patterns match at command boundaries only"
+    }
+  },
+  {
+    "id": "ok-grep-sleep",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "grep sleep file.txt"
+      }
+    },
+    "expected": {
+      "block": false,
+      "note": "sleep as a grep pattern argument"
+    }
+  },
+  {
+    "id": "ok-pkill-sleep",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "pkill -f sleep"
+      }
+    },
+    "expected": {
+      "block": false,
+      "note": "sleep as an argument - killing a sleeper, not starting one"
+    }
+  },
+  {
+    "id": "ok-echo-sleepy",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "echo sleepy"
+      }
+    },
+    "expected": {
+      "block": false,
+      "note": "word boundary: sleepy is not sleep"
+    }
+  },
+  {
+    "id": "ok-sleepy-command",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "sleepy 5"
+      }
+    },
+    "expected": {
+      "block": false,
+      "note": "a different command name that contains sleep"
+    }
+  },
+  {
+    "id": "ok-cat-sleep-log",
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "toolName": "bash",
+      "type": "tool_call",
+      "input": {
+        "command": "cat sleep.log"
+      }
+    },
+    "expected": {
+      "block": false,
+      "note": "sleep inside a file name argument"
+    }
+  }
+]

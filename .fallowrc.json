@@ -1,5 +1,5 @@
 {
-  "ignorePatterns": ["**/coverage/**"],
+  "ignorePatterns": ["**/coverage/**", "**/guardrails/**/fixtures/**"],
   "entry": [
     "agent/extensions/**/index.ts",
     "agent/extensions/**/*.test.ts",

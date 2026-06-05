@@ -1,0 +1,21 @@
+# trash-deletion guardrail rules — ast-grep --inline-rules blob for the
+# trash-deletion hook (hook.nu). Split from bash-misc 2026-08-30, one
+# guardrail domain per content (naming-conventions).
+id: rm
+language: bash
+rule:
+  any:
+    - pattern: rm $$$
+    - pattern: /bin/rm
+    - pattern: /usr/bin/rm
+    - pattern: /usr/local/bin/rm
+    - all:
+        - pattern: bash -c
+        - any:
+            - has:
+                kind: string
+                regex: "\"rm\\b"
+            - has:
+                kind: raw_string
+                regex: "'rm\\b"
+message: "Run `trash <path>` to move files to the trash where they can be recovered"

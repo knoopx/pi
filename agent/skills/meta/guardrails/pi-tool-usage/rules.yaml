@@ -1,0 +1,130 @@
+# pi-tool-usage guardrail rules — ast-grep --inline-rules blob for the
+# pi-tool-usage hook (hook.nu).
+# Source: 01-guardrails-rules.tsv rows use-pi-tools.ts (9), use-grep-tool.ts
+# (4) — 13 rows. All rows target the `bash` tool,
+# input key `command` (plan §4a + combinator table).
+#
+# Encoding choices:
+# - use-pi-tools `seq(word(W), star())` → anchored program-node regex
+#   `^\s*W\b`: the SDK sequence is command-head anchored (the TSV rows
+#   carry NO leading spread()) and star() = zero-or-more trailing args.
+#   A `W $$ARGS` rest pattern cannot express the zero-arg form (rest
+#   patterns need >=1 trailing token in ast-grep 0.45.0), yet the source
+#   tests block bare `duckdb-repl` / `python-repl` / `nu-repl`. The
+#   anchored regex keeps the command-start semantics AND covers zero
+#   args, and avoids the single-word-literal argument-position
+#   false positive (a literal `nu-repl` would block `echo nu-repl`).
+# - use-grep-tool `seq(grep, anyOf(-r|-R), spread(), word(PATH), star())`
+#   → program-node regex per root path: `grep` at command start, the
+#   `-r`/`-R` flag token, `.*` for the spread (zero-or-more pattern
+#   tokens), then the EXACT root-path token. The path is token-anchored:
+#   whitespace or an opening quote before it, boundary group after
+#   (ast-grep's regex engine has no lookaround, so the trailing boundary
+#   is a captured group `([\s"']|$)`). The zero-spread form
+#   (`grep -r /`) is covered by the same regex (`.*` matches empty,
+#   `[\s"']` takes the space after the flag).
+#
+# Verified (ast-grep 0.45.0, --lang bash, --stdin):
+# - `duckdb-repl` (zero args) and `duckdb-repl foo` block; `echo
+#   duckdb-repl` and `cd /tmp && duckdb-repl` pass (command-head
+#   anchoring — same as the SDK's anchored seq).
+# - `grep -r 'foo' /` blocks (root rule only — the token-anchored `/`
+#   does NOT fire on `/home/`); `grep -R 'foo' /home/` blocks (home
+#   rule); `grep -r 'foo' ~/` blocks (tilde rule);
+#   `grep -r 'foo' /proc/` blocks (proc rule). Pass: `grep -r 'foo'
+#   ./src`, `grep -r 'foo' /tmp`, `grep -r 'foo' /home/knoopx/`,
+#   `grep 'foo' /`, `grep -rn 'foo' /`, `grep --recursive 'foo' /`.
+#
+# YAML scalars are double-quoted: every regex backslash is doubled
+# (`\s` → `\\s`) and inner double quotes are escaped (`\"`).
+
+id: pit-duckduckgo-search
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*duckduckgo-search\\b"
+message: "Use the duckduckgo-search tool directly, not as a bash command"
+---
+id: pit-transcribe
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*transcribe\\b"
+message: "Use the transcribe-audio skill directly, not as a bash command"
+---
+id: pit-gh-search-code
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*gh-search-code\\b"
+message: "Use the sg-search-code tool directly, not as a bash command"
+---
+id: pit-gh-search-repos
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*gh-search-repos\\b"
+message: "Use the `gh search repos` CLI command directly"
+---
+id: pit-duckdb-repl
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*duckdb-repl\\b"
+message: "Use the duckdb-eval tool directly, not as a bash command"
+---
+id: pit-python-repl
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*python-repl\\b"
+message: "Use the python-eval tool directly, not as a bash command"
+---
+id: pit-nu-repl
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*nu-repl\\b"
+message: "Use the nu-eval tool directly, not as a bash command"
+---
+id: pit-npm-search
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*npm-search-packages\\b"
+message: "Use the npm-search-packages tool directly, not as a bash command"
+---
+id: pit-pypi-search
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*pypi-search-packages\\b"
+message: "Use the pypi-search-packages tool directly, not as a bash command"
+---
+id: grep-root
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*grep\\s+-[rR]\\b.*[\\s\"']/([\\s\"']|$)"
+message: "Use the built-in `grep` tool with a project path like `/home/knoopx/Projects/`"
+---
+id: grep-tilde
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*grep\\s+-[rR]\\b.*[\\s\"']~/([\\s\"']|$)"
+message: "Use the built-in `grep` tool with a specific path like `~/.config/` or `~/Projects/`"
+---
+id: grep-home
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*grep\\s+-[rR]\\b.*[\\s\"']/home/([\\s\"']|$)"
+message: "Use the built-in `grep` tool with a specific path like `/home/knoopx/Projects/`"
+---
+id: grep-proc
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*grep\\s+-[rR]\\b.*[\\s\"']/proc/([\\s\"']|$)"
+message: "Use a specific `/proc/<pid>/` path, or other tools"
