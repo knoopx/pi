@@ -1,0 +1,112 @@
+[
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "bun-repl"
+      },
+      "toolCallId": "bm55",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "bun-eval"
+    },
+    "id": "block-bun-repl"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "duckdb-repl"
+      },
+      "toolCallId": "bm54",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "duckdb-eval"
+    },
+    "id": "block-duckdb-repl"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "nu-repl"
+      },
+      "toolCallId": "bm53",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "nu-eval"
+    },
+    "id": "block-nu-repl"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "python-repl"
+      },
+      "toolCallId": "bm56",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "python-eval"
+    },
+    "id": "block-python-repl"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "duckdb 'data.db' 'SELECT 1'"
+      },
+      "toolCallId": "bm57",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "one-shot duckdb is fine \u2014 only the -repl tool name is blocked"
+    },
+    "id": "ok-duckdb-oneshot"
+  }
+]

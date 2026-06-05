@@ -1,0 +1,44 @@
+# uv guardrail rules — ast-grep --inline-rules blob for the uv hook (hook.nu).
+# Source: 01-guardrails-rules.tsv rows uv.ts + uv-flags.ts (plan §4a mapping:
+# seq → pattern words, trailing star → $$ARGS, anyOf → separate --- rules).
+# Each `message` is the rule's exact block_message from the TSV.
+#
+# Verified (ast-grep 0.45.0, --lang bash, --stdin):
+# - multi-word patterns only match at command boundaries, so
+#   `uv pip uninstall -y` (no trailing meta) covers zero-or-more args and
+#   cannot false-positive on `pip` as an argument of another command.
+# - single-word literals (e.g. `pip`) DO match argument positions, so no
+#   bare-interpreter companion rules are added: a literal `pip` rule would
+#   block `uv pip install x` (the allowed uv idiom). Consequence: a zero-arg
+#   `python`/`python3`/`pip`/`pip3` command passes (documented gap — an
+#   agent never runs a bare interactive interpreter in one-shot bash).
+
+id: uv-pip-uninstall-y
+language: bash
+rule:
+  pattern: uv pip uninstall -y
+message: "Run `uv pip uninstall package` without `-y` — it is non-interactive by default"
+---
+id: uv-python
+language: bash
+rule:
+  pattern: python $$ARGS
+message: "Use `uv run --with <dependency> <script.py>` for running python scripts or `python-eval` tool for inline python evaluation."
+---
+id: uv-python3
+language: bash
+rule:
+  pattern: python3 $$ARGS
+message: "Use `uv run --with <dependency> <script.py>` for running python scripts or `python-eval` tool for inline python evaluation."
+---
+id: uv-pip
+language: bash
+rule:
+  pattern: pip $$ARGS
+message: "Use `uv run --with <dependency> <script.py>` for running python scripts or `python-eval` tool for inline python evaluation."
+---
+id: uv-pip3
+language: bash
+rule:
+  pattern: pip3 $$ARGS
+message: "Use `uv run --with <dependency> <script.py>` for running python scripts or `python-eval` tool for inline python evaluation."

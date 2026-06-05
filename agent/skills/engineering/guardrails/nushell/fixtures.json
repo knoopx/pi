@@ -1,0 +1,636 @@
+[
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "echo $HOME"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "environment variables",
+      "note": "use-nushell-syntax regex $UPPER"
+    },
+    "id": "block-env-var"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "fetch https://example.com"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "http get",
+      "note": "nu-syntax contains fetch"
+    },
+    "id": "block-fetch"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "http get -a https://example.com"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "http get --headers",
+      "note": "nu-syntax contains http get -a"
+    },
+    "id": "block-http-a"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "http get -raw https://example.com"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "--raw",
+      "note": "nu-syntax contains http get -raw"
+    },
+    "id": "block-http-raw"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "ls -R"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "recursive listing",
+      "note": "nu-syntax stateful ls -R (case-sensitive head)"
+    },
+    "id": "block-ls-R"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "ls -r"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "recursive listing",
+      "note": "nu-syntax seq ls -r (case-insensitive head)"
+    },
+    "id": "block-ls-lower-r"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "\"html\" | parse html"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "from xml",
+      "note": "nu-syntax contains parse html"
+    },
+    "id": "block-parse-html"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "\"v1.2\" | parse --pattern 'v{major}.{minor}'"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "positional regex",
+      "note": "nu-syntax contains parse --pattern"
+    },
+    "id": "block-parse-pattern"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "query db table"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "SQLite",
+      "note": "nu-syntax contains query db"
+    },
+    "id": "block-query-db"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "[a b] | save --csv out.csv"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "to csv",
+      "note": "nu-syntax contains save --csv"
+    },
+    "id": "block-save-csv"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "\"x\" | str glob-replace \"a\" \"b\""
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "for regex replacement",
+      "note": "nu-syntax contains str glob-replace"
+    },
+    "id": "block-str-glob-replace"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "str help"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "help str",
+      "note": "nu-syntax contains str help"
+    },
+    "id": "block-str-help"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "\"1\" | str lpad 4 \"0\""
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "for left-padding in Nushell",
+      "note": "nu-syntax stateful str lpad"
+    },
+    "id": "block-str-lpad"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "\"abc\" | str match -r '[0-9]'"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "regex matching",
+      "note": "nu-syntax contains str match -r"
+    },
+    "id": "block-str-match-r"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "\"1\" | str pad"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "for right-padding",
+      "note": "nu-syntax contains str pad"
+    },
+    "id": "block-str-pad"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "\"x\" | str replace --pattern \"foo\" \"bar\""
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "positional args",
+      "note": "nu-syntax contains str replace --pattern"
+    },
+    "id": "block-str-replace"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "\"a,b\" | str split"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "split row",
+      "note": "nu-syntax stateful str split (no row/column)"
+    },
+    "id": "block-str-split"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "\"x\" | str substring --start 0"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "closed range",
+      "note": "nu-syntax contains str substring --start"
+    },
+    "id": "block-str-substring"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "echo $env.HOME"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "correct form for $UPPER: idiomatic $env.HOME (regex does not match)"
+    },
+    "id": "ok-env-var-long"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "echo \"hello\" > file.txt"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "use-nushell-save removed: > redirection now allowed"
+    },
+    "id": "ok-gt"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "http get --raw https://example.com"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "correct form for http get -raw: long --raw"
+    },
+    "id": "ok-http-get-raw-long"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "let EPOCH0 = \"1970-01-01T00:00:00.000Z\" | into datetime; print $EPOCH0"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "locally-declared SCREAMING binding (let EPOCH0) is a local, not a bash env-ism; $EPOCH0 not blocked by the declaration gate"
+    },
+    "id": "ok-local-screaming-binding"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "ls **"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "correct form for ls -R/-r: ls ** glob"
+    },
+    "id": "ok-ls-glob"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "open /path/db.sqlite"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "correct form for query db: open (not query db)"
+    },
+    "id": "ok-open-db"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "\"hello\" | save /tmp/x.txt"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "correct form for > : save (no > token)"
+    },
+    "id": "ok-save"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "ls; pwd"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "; is the correct sequential operator in Nushell"
+    },
+    "id": "ok-semicolons"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "\"a,b\" | str split row \",\""
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "correct form for str split: split row (allowed)"
+    },
+    "id": "ok-str-split-row"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nushell",
+    "event": {
+      "input": {
+        "command": "\"hello\" | str substring 0..4"
+      },
+      "toolCallId": "n1",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "correct form for substring: closed range 0..4"
+    },
+    "id": "ok-str-substring-range"
+  }
+]

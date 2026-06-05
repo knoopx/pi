@@ -1,0 +1,9 @@
+# container-runtime guardrail rules — ast-grep --inline-rules blob for the
+# container-runtime hook (hook.nu). Split from bash-misc 2026-08-30, one
+# guardrail domain per content (naming-conventions).
+id: docker
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*(docker|docker-compose)\\b"
+message: "use Podman instead of Docker"

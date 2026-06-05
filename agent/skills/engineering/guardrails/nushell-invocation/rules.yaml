@@ -1,0 +1,9 @@
+# nushell-invocation guardrail rules — ast-grep --inline-rules blob for the
+# nushell-invocation hook (hook.nu). Split from bash-misc 2026-08-30, one
+# guardrail domain per content (naming-conventions).
+id: nu-script
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|]\\s*)(?:\\S*/)?nu\\s+-c\\s+|(?:^|[;&|]\\s*)(?:\\S*/)?nu\\s+\\S+\\.nu"
+message: "Invoke nu scripts directly, add a shebang and make executable. Don't source or execute via `nu`. Use `nu-eval` tool for inline code evaluation."

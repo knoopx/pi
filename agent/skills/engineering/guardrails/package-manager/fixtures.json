@@ -1,0 +1,264 @@
+[
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "bun add -g eslint"
+      },
+      "toolCallId": "bm16",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "not globally"
+    },
+    "id": "block-bun-add-g"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "bun install -g eslint"
+      },
+      "toolCallId": "bm17",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "not globally"
+    },
+    "id": "block-bun-install-g"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "bun pm trust @user"
+      },
+      "toolCallId": "bm25",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "Managed by the user only"
+    },
+    "id": "block-bun-pm-trust"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "bunx -g eslint"
+      },
+      "toolCallId": "bm18",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "without installing globally"
+    },
+    "id": "block-bunx-g"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "npm install lodash"
+      },
+      "toolCallId": "bm22",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "Bun equivalents"
+    },
+    "id": "block-npm-install"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "npm ls"
+      },
+      "toolCallId": "bm23",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "Bun equivalents"
+    },
+    "id": "block-npm-ls"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "npm install left-pad"
+      },
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "Bun"
+    },
+    "id": "block-npm"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "npx jest"
+      },
+      "toolCallId": "bm24",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "bunx"
+    },
+    "id": "block-npx"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "bun add eslint"
+      },
+      "toolCallId": "bm19",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "local install is fine"
+    },
+    "id": "ok-bun-add"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "bun install eslint"
+      },
+      "toolCallId": "bm20",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "local install is fine"
+    },
+    "id": "ok-bun-install"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "bun add express"
+      },
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "local bun install is the desired form"
+    },
+    "id": "ok-bun-local"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "bunx eslint"
+      },
+      "toolCallId": "bm21",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "local bunx is the allowed idiom"
+    },
+    "id": "ok-bunx"
+  }
+]

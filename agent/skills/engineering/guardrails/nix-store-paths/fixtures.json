@@ -1,0 +1,94 @@
+[
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nix-store-paths",
+    "event": {
+      "input": {
+        "newText": "const SHELLCHECK = \"/nix/store/xyz123\u2026/bin/shellcheck\"",
+        "oldText": "const SHELLCHECK = \"shellcheck\"",
+        "path": "src/lint.ts"
+      },
+      "toolCallId": "t02",
+      "toolName": "edit",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "hardcoded Nix store path"
+    },
+    "id": "block-edit-nix-store"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nix-store-paths",
+    "event": {
+      "input": {
+        "content": "#!/usr/bin/env bash\n# shellcheck wrapper\nexec /nix/store/arx11b\u2026/bin/shellcheck --severity=error \"$@\"\n",
+        "path": "scripts/lint.sh"
+      },
+      "toolCallId": "t01",
+      "toolName": "write",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "hardcoded Nix store path"
+    },
+    "id": "block-write-nix-store"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nix-store-paths",
+    "event": {
+      "input": {
+        "command": "ls /nix/store | head"
+      },
+      "toolCallId": "t04",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "bash tool is outside the write/edit gate \u2014 store path in a command is not this hook's concern"
+    },
+    "id": "ok-bash-nix-store"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "nix-store-paths",
+    "event": {
+      "input": {
+        "content": "#!/usr/bin/env bash\n# resolve shellcheck at runtime\nexec nix run nixpkgs#shellcheck -- --severity=error \"$@\"\n",
+        "path": "scripts/lint.sh"
+      },
+      "toolCallId": "t03",
+      "toolName": "write",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "nix run form \u2014 no literal /nix/store path in the body"
+    },
+    "id": "ok-write-nix-run"
+  }
+]

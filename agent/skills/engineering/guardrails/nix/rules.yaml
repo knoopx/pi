@@ -1,0 +1,138 @@
+# nix guardrail rules — ast-grep --inline-rules blob for the nix hook
+# (hook.nu).
+# Source: 01-guardrails-rules.tsv rows nix.ts (5), nix-search.ts (1),
+# use-nixos-services.ts (4), nh-flags.ts (2) — 12 rows. Plan §4a
+# combinator table: word → literal token, trailing star → $$ARGS (>=1
+# trailing token), anyOf → separate --- rules, multi-word seq →
+# multi-word literal (0..N trailing args, matches segment heads),
+# leading/mid spread() → AST literal (immediately after the command word)
+# + program-node regex (gh-cli style). Each `message` is the rule's exact
+# block_message from the TSV.
+#
+# Verified (ast-grep 0.45.0, --lang bash, --stdin):
+# - multi-word literals match command/segment heads with 0..N trailing
+#   args: `nh build`, `nh build .`, `cd /tmp && nh build` block;
+#   `echo nh build` (argument position) and `nh home switch` pass.
+# - `WORD $$ARGS` (systemctl, apt-get, apt, ldconfig, nix-hash,
+#   nix-prefetch-url, nix-collect-garbage) matches command-head forms
+#   with >=1 arg; bare zero-arg forms pass (documented gap, same class
+#   as the uv skill). `apt` and `apt-get` are distinct tokens — no
+#   cross-match; argument-position occurrences pass.
+# - `nix build .` blocks (row `... nix ... . *`); `nix build path:.` and
+#   `nix build ../x` pass (the regex's token-anchored `.` requires
+#   whitespace/quote before the dot AND whitespace/quote/end-of-input
+#   after it, mirroring the SDK's exact-token word(".") — ast-grep's
+#   regex engine has no look-around, so the trailing token boundary is a
+#   captured group `([\s"']|$)`); `cd /tmp && nix build .` blocks (segment
+#   head — the SDK row has a LEADING spread(), so nix need not start the
+#   command); `echo nix build .` passes (documented gap: the nix must be
+#   a segment head, same class as the argument-position gap).
+# - `nix profile list` passes (only install/add block); `nix gc` and
+#   `nix store gc` both block; `nix-collect-garbage --delete-old` blocks;
+#   the fetchTarball example from the hash message passes (no `.` token).
+#
+# YAML scalars are double-quoted: every regex backslash is doubled
+# (`\s` → `\\s`) and inner double quotes are escaped (`\"`).
+
+id: nix-nh-build
+language: bash
+rule:
+  pattern: nh build
+message: "Use `nix build` directly or `nh home switch` / `nh os switch`"
+---
+id: nix-nh-switch
+language: bash
+rule:
+  pattern: nh switch
+message: "Use `nh home switch` or `nh os switch`"
+---
+id: nix-systemctl
+language: bash
+rule:
+  pattern: systemctl $$ARGS
+message: "Declare user services in your flake (services.xxx.enable = true). Apply with `nh home switch` or `nh os switch`. Use `pgrep -a <name>` to check running processes. Signal the PID directly to restart."
+---
+id: nix-apt-get
+language: bash
+rule:
+  pattern: apt-get $$ARGS
+message: "Install packages via nixpkgs options in your flake and apply with `nh home switch` or `nh os switch`. Example: `programs.foo.enable = true;`"
+---
+id: nix-apt
+language: bash
+rule:
+  pattern: apt $$ARGS
+message: "Install packages via nixpkgs options in your flake and apply with `nh home switch` or `nh os switch`"
+---
+id: nix-ldconfig
+language: bash
+rule:
+  pattern: ldconfig $$ARGS
+message: "Libraries are managed through Nix store paths. Add the package to your flake's `environment.systemPackages` or `home.packages`"
+---
+id: nix-nix-search
+language: bash
+rule:
+  pattern: nix search
+message: "Use `nh search <query>` instead (run `nh search --help` for options like --limit, --json, --platforms)"
+---
+id: nix-dot-literal
+language: bash
+rule:
+  pattern: nix .
+message: "Use `path:.` to include untracked files as well. Never quote commands, the syntax is --command <command>, not --comand '<command>'"
+---
+id: nix-dot-regex
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*nix\\b[^;&|]*[\\s\"]\\.([\\s\"']|$)"
+message: "Use `path:.` to include untracked files as well"
+---
+id: nix-nix-hash-cmd
+language: bash
+rule:
+  pattern: nix-hash $$ARGS
+message: 'Set `sha256 = ""` and let Nix report the correct hash via `got:` errors. Example: `nix eval --expr ''builtins.fetchTarball { url = "<url>"; sha256 = ""; }'' 2>&1 | grep "got:"`'
+---
+id: nix-prefetch-url
+language: bash
+rule:
+  pattern: nix-prefetch-url $$ARGS
+message: 'Set `sha256 = ""` and let Nix report the correct hash via `got:` errors. Example: `nix eval --expr ''builtins.fetchTarball { url = "<url>"; sha256 = ""; }'' 2>&1 | grep "got:"`'
+---
+id: nix-nix-hash
+language: bash
+rule:
+  pattern: nix hash
+message: 'Set `sha256 = ""` and let Nix report the correct hash via `got:` errors. Example: `nix eval --expr ''builtins.fetchTarball { url = "<url>"; sha256 = ""; }'' 2>&1 | grep "got:"`'
+---
+id: nix-profile-install
+language: bash
+rule:
+  pattern: nix profile install
+message: "Use `nix run nixpkgs#<package>` for one-off execution or `nix shell nixpkgs#<package>` for a temporary environment"
+---
+id: nix-profile-add
+language: bash
+rule:
+  pattern: nix profile add
+message: "Use `nix run nixpkgs#<package>` for one-off execution or `nix shell nixpkgs#<package>` for a temporary environment"
+---
+id: nix-store-gc
+language: bash
+rule:
+  pattern: nix store gc
+message: "Reclaim space selectively with `nix store gc <store-path>` on your own store paths only"
+---
+id: nix-gc
+language: bash
+rule:
+  pattern: nix gc
+message: "Reclaim space selectively with `nix store gc <store-path>` on your own store paths only"
+---
+id: nix-collect-garbage
+language: bash
+rule:
+  pattern: nix-collect-garbage $$ARGS
+message: "Reclaim space selectively with `nix store gc <store-path>` on your own store paths only"

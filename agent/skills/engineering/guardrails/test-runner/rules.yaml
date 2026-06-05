@@ -1,0 +1,93 @@
+# test-runner guardrail rules — ast-grep --inline-rules blob for the
+# test-runner hook (hook.nu).
+# Source: 01-guardrails-rules.tsv rows interactive.ts (7) + vitest.ts (1)
+# — 8 rows. Plan §4a combinator table: word → literal token, multi-word
+# seq + trailing star → multi-word literal (0..N trailing args, matches
+# command/segment heads), word + star → WORD $$ARGS (≥1 trailing token),
+# anyOf → separate --- rules, leading/mid spread() → AST literal (immediate
+# form) + program-node regex (gh-cli style, plan §5). Each `message` is
+# the rule's exact block_message from the TSV.
+#
+# The two TSV rows with an empty block_message (interactive.ts
+# `vitest run *`, `bun vitest run *`) are `.run("")` pass-through ALLOW
+# rules in the source (the SDK lets those exact token-prefix forms
+# through without a message) — they are NOT rules in this file. The
+# handler encodes them as a nushell token-prefix allowlist checked BEFORE
+# the block check (plan §5, decision: allowlist hit emits nothing).
+#
+# Verified (ast-grep 0.45.0, --lang bash, --stdin):
+# - `bun run dev` blocks; `bun run build` / `bun run script.ts` pass.
+# - `vitest --watch` blocks (`vitest $$ARGS`); bare zero-arg `vitest`
+#   passes (documented gap, same class as the uv zero-arg gap).
+#   `bun vitest run` ALSO matches `vitest $$ARGS` (single-word literal
+#   at argument position) and the `bun vitest` literal — the handler's
+#   allowlist exits first, so the allow wins (fixture
+#   allow-bun-vitest-run.json proves it).
+# - `bun vitest --watch` blocks (multi-word literal `bun vitest`, 0..N
+#   trailing); `bun vitest run` matches but is allowlisted.
+# - `tsc --watch` / `tsc -w` block (AST literals, 0..N trailing, segment
+#   heads); `tsc -p tsconfig.json --watch` blocks via the program-node
+#   regex (spread form — tsc as segment head, flag token-anchored so
+#   `tsc --noEmit` and `tsc --watchout` pass); `… | tsc -w` blocks
+#   (segment head after a pipe).
+# - `bun repl` / `deno repl` block; `bun run script.ts` / `npm test`
+#   pass. `bun test` blocks (multi-word literal; argument position
+#   passes — `echo bun test` is a documented gap).
+#
+# YAML scalars are double-quoted: every regex backslash is doubled
+# (`\s` → `\\s`) and inner double quotes are escaped (`\"`).
+
+id: tr-bun-run-dev
+language: bash
+rule:
+  pattern: bun run dev
+message: "Use `bun run build` for one-shot builds. For watch mode, run `bun run dev` in a tmux session: `tmux new -d 'bun run dev'`"
+---
+id: tr-vitest
+language: bash
+rule:
+  pattern: vitest $$ARGS
+message: "`vitest` without `run` starts watch mode. Use `bun vitest run`"
+---
+id: tr-bun-vitest
+language: bash
+rule:
+  pattern: bun vitest
+message: "`vitest` without `run` starts watch mode. Use `bun vitest run`"
+---
+id: tr-tsc-watch
+language: bash
+rule:
+  pattern: tsc --watch
+message: "Use `tsc --noEmit` for type checking, or run `tsc --watch` in a tmux session"
+---
+id: tr-tsc-w
+language: bash
+rule:
+  pattern: tsc -w
+message: "Use `tsc --noEmit` for type checking, or run `tsc --watch` in a tmux session"
+---
+id: tr-tsc-watch-regex
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*tsc\\b[^;&|]*[\\s\"'](?:--watch|-w)([\\s\"']|$)"
+message: "Use `tsc --noEmit` for type checking, or run `tsc --watch` in a tmux session"
+---
+id: tr-bun-repl
+language: bash
+rule:
+  pattern: bun repl
+message: "Use `bun-eval` tool for inline JS/TS evaluation instead of starting an interactive REPL"
+---
+id: tr-deno-repl
+language: bash
+rule:
+  pattern: deno repl
+message: "Use `bun-eval` tool for inline JS/TS evaluation instead of starting an interactive REPL"
+---
+id: tr-bun-test
+language: bash
+rule:
+  pattern: bun test
+message: "`bun test` invokes Bun's built-in test runner, not Vitest. Use `bun vitest run` instead"

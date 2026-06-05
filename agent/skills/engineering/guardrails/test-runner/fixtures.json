@@ -1,0 +1,288 @@
+[
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "bun vitest run"
+      },
+      "toolCallId": "tr11",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "allowlist A2 (interactive.ts .run('') rule seq(bun, vitest, run, *)); the block rules tr-bun-vitest (bun vitest) AND tr-vitest (vitest $$ARGS at argument position) WOULD both match \u2014 the allow must win, stdout empty"
+    },
+    "id": "allow-bun-vitest-run"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "vitest run"
+      },
+      "toolCallId": "tr10",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "allowlist A1 (interactive.ts .run('') rule seq(vitest, run, *)); the block rule tr-vitest (vitest $$ARGS) WOULD match \u2014 the allow must win, stdout empty"
+    },
+    "id": "allow-vitest-run"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "bun repl"
+      },
+      "toolCallId": "tr7",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "bun-eval"
+    },
+    "id": "block-bun-repl"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "bun run dev"
+      },
+      "toolCallId": "tr1",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "bun run build"
+    },
+    "id": "block-bun-run-dev"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "bun test"
+      },
+      "toolCallId": "tr9",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "bun vitest run"
+    },
+    "id": "block-bun-test"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "bun vitest --watch"
+      },
+      "toolCallId": "tr3",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "watch mode"
+    },
+    "id": "block-bun-vitest-watch"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "deno repl"
+      },
+      "toolCallId": "tr8",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "bun-eval"
+    },
+    "id": "block-deno-repl"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "tsc -p tsconfig.json --watch"
+      },
+      "toolCallId": "tr6",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "tmux"
+    },
+    "id": "block-tsc-spread-watch"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "tsc -w"
+      },
+      "toolCallId": "tr5",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "tmux"
+    },
+    "id": "block-tsc-w"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "tsc --watch"
+      },
+      "toolCallId": "tr4",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "tmux"
+    },
+    "id": "block-tsc-watch"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "vitest --watch"
+      },
+      "toolCallId": "tr2",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "watch mode"
+    },
+    "id": "block-vitest-watch"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "bun run script.ts"
+      },
+      "toolCallId": "tr13",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "plain one-shot bun invocation \u2014 passes the bun run dev, bun repl, and bun test rules"
+    },
+    "id": "ok-bun-run-script"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "tsc --noEmit"
+      },
+      "toolCallId": "tr12",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "the recommended one-shot type-check idiom from the tsc messages must not be blocked (no tsc rule matches)"
+    },
+    "id": "ok-tsc-noemit"
+  }
+]

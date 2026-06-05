@@ -1,0 +1,902 @@
+# jj guardrail rules — ast-grep --inline-rules blob for the jj hook (hook.nu).
+# Source: 01-guardrails-rules.tsv, rows from jj-flags.ts, jj-hunk-flags.ts,
+# jj-subcommands.ts, jj-syntax.ts, jj.ts — all matched_tool=bash, input key
+# `command`. Registration order (index.ts) is preserved by document order:
+# jj-flags → jj-hunk-flags → jj-subcommands → jj-syntax → jj.
+#
+# Rule shapes:
+# - Multi-word command prefixes (jj log -l, jj git push, git status, …) are
+#   AST literals: match at command AND segment heads (&& / ; / || / |) with
+#   zero-or-more trailing args.
+# - Mid-spread flag rows (a flag after a spread, e.g. `jj show … --file`) and
+#   the stateful `jj restore … --from` row are segment-head-anchored
+#   program-node regexes: `(?:^|[;&|])\s*HEAD\s+(?:\S+\s+)*FLAG(\s|$)`.
+#   The interactive-flags row alone uses the BOUNDED spread
+#   `(?:^|[;&|])\s*jj\s+(?:[^\s;&|]+\s+)*FLAG(\s|$)` — the token class excludes
+#   `&`, `|`, `;` so the spread cannot cross a segment boundary into the
+#   next command's flags (`… | grep -i` no longer hits; observed FP).
+# - The 3 anyOf block rows each expand to separate AST rules (multi-word
+#   literals cannot be OR-ed; each rule carries its TSV row's message).
+# - The jj.ts .run("") allow row (seq(jj, anyOf(squash|split|describe|desc|
+#   commit), spread, -m, star)) is the handler's allowlist, checked BEFORE
+#   the block check (test-runner precedent, plan §5), not a data rule.
+# - The confirm() row (jj git push) is a hard block per decision D2 (the
+#   same treatment as the permission-gate confirm rows).
+#
+# Not present (would block valid jj usage):
+# - the `jj file <subcmd> … -r` regex — it blocked its own recommended
+#   idiom `jj file list -r <revset>` (valid jj).
+# - the `jj … -r @` regex — `-r @` is valid jj revision syntax (`jj log -r @`
+#   runs).
+# - the interactive-flags regex (jj … anyOf(-i|--interactive|--tool)) is
+#   KEPT: real `jj … -i` / `--interactive` / `--tool` usage stays blocked.
+#   The token spread is bounded by `[;&|]`, so a pipe into another command's
+#   flags (`jj log … | grep -i`) passes. A `|jj …` inside a quoted string can
+#   still anchor a false hit — see Known gaps below.
+#
+# Known gaps:
+# - a mid-spread flag inside a QUOTED string can false-positive
+#   (`jj show "--file"` would block; the SDK's tokenizer would not) —
+#   regex engine vs tokenizer, same class as the targeted-file-edits
+#   guardrail's quoted-pipe gap.
+# - a `|jj …` inside a QUOTED string (e.g. `echo "|jj merge -i"`) can anchor
+#   a false hit on the interactive-flags rule; the spread bound does not
+#   quote-awareness, only excludes the operators from the token class.
+# - single-word argument-position hits (e.g. `echo "jj cat"`) pass (the
+#   literals are anchored to the command/segment head); zero-arg forms are
+#   covered by the trailing (\s|$) boundary, so there is no zero-arg gap.
+#
+# YAML scalars are double-quoted: every regex backslash is doubled
+# (\s in the file = \s in the pattern) and messages are byte-exact TSV
+# block_message strings (asserted free of double quotes and backslashes).
+id: jj-log-l
+language: bash
+rule:
+  pattern: jj log -l
+message: "Use `vcs-log` instead of `jj log -l`; pass a limit to bound the log (read skill: jujutsu)"
+---
+id: jj-log-oneline
+language: bash
+rule:
+  pattern: jj log --oneline
+message: "Use `vcs-log` instead of `jj log --oneline`; the built-in log renders compact output (read skill: jujutsu)"
+---
+id: jj-log-graph
+language: bash
+rule:
+  pattern: jj log --graph
+message: "Use `vcs-log` instead of `jj log --graph`; the built-in log renders text-only output (read skill: jujutsu)"
+---
+id: jj-log-all
+language: bash
+rule:
+  pattern: jj log --all
+message: "Use `vcs-log` instead of `jj log --all`; use a full-history revision scope to see all revisions (read skill: jujutsu)"
+---
+id: jj-log-compact
+language: bash
+rule:
+  pattern: jj log --compact
+message: "Use `vcs-log` instead of `jj log --compact`; the built-in log renders compact output (read skill: jujutsu)"
+---
+id: jj-log-linear
+language: bash
+rule:
+  pattern: jj log --linear
+message: "Use `vcs-log` instead of `jj log --linear`; the built-in log renders linear, text-only output (read skill: jujutsu)"
+---
+id: jj-log-f
+language: bash
+rule:
+  pattern: jj log -f
+message: "Use `vcs-log` instead of `jj log -f`; pass a file glob to scope by file (read skill: jujutsu)"
+---
+id: jj-log-grep
+language: bash
+rule:
+  pattern: jj log --grep
+message: "Use `vcs-log` instead of `jj log --grep`; filter by description via the revision scope (read skill: jujutsu)"
+---
+id: jj-log-author
+language: bash
+rule:
+  pattern: jj log --author
+message: "Use `vcs-log` instead of `jj log --author`; filter by author via the revision scope (read skill: jujutsu)"
+---
+id: jj-log-date
+language: bash
+rule:
+  pattern: jj log --date
+message: "Use `vcs-log` instead of `jj log --date`; filter by date range via the revision scope (read skill: jujutsu)"
+---
+id: jj-log-description
+language: bash
+rule:
+  pattern: jj log --description
+message: "Use `vcs-log` instead of `jj log --description`; the built-in log shows descriptions (read skill: jujutsu)"
+---
+id: jj-log-files
+language: bash
+rule:
+  pattern: jj log --files
+message: "Use `vcs-log` instead of `jj log --files`; pass a file glob to scope by file (read skill: jujutsu)"
+---
+id: jj-log-first
+language: bash
+rule:
+  pattern: jj log --first
+message: "Use `vcs-log` instead of `jj log --first`; pass a limit of 1 (read skill: jujutsu)"
+---
+id: jj-log-no-patch
+language: bash
+rule:
+  pattern: jj log --no-patch
+message: "Use `vcs-log` instead of `jj log --no-patch`; the built-in log omits the patch by default (read skill: jujutsu)"
+---
+id: jj-log-no-stats
+language: bash
+rule:
+  pattern: jj log --no-stats
+message: "Use `vcs-log` instead of `jj log --no-stats`; the built-in log omits statistics by default (read skill: jujutsu)"
+---
+id: jj-log-separator
+language: bash
+rule:
+  pattern: jj log --separator
+message: "Use `vcs-log` instead of `jj log --separator`; the built-in log controls separators in its template (read skill: jujutsu)"
+---
+id: jj-log-until
+language: bash
+rule:
+  pattern: jj log --until
+message: "Use `vcs-log` instead of `jj log --until`; bound the revision scope by date (read skill: jujutsu)"
+---
+id: jj-log-hidden
+language: bash
+rule:
+  pattern: jj log --hidden
+message: "Use `vcs-log` instead of `jj log --hidden`; use the hidden-revision scope (read skill: jujutsu)"
+---
+id: jj-log-git-head
+language: bash
+rule:
+  pattern: jj log --git-head
+message: "Use `vcs-log` instead of `jj log --git-head`; use the git-head revision scope (read skill: jujutsu)"
+---
+id: jj-log-no-working-copy
+language: bash
+rule:
+  pattern: jj log --no-working-copy
+message: "Use `vcs-log` instead of `jj log --no-working-copy`; use the ignore-working-copy option (read skill: jujutsu)"
+---
+id: jj-log-template-describe
+language: bash
+rule:
+  pattern: jj log --template-describe
+message: "Use `vcs-log` instead of `jj log --template-describe`; the built-in log renders descriptions (read skill: jujutsu)"
+---
+id: jj-log-description-only
+language: bash
+rule:
+  pattern: jj log --description-only
+message: "Use `vcs-log` instead of `jj log --description-only`; the built-in log renders first-line descriptions (read skill: jujutsu)"
+---
+id: jj-log-t
+language: bash
+rule:
+  pattern: jj log -t
+message: "Use `vcs-log` instead of `jj log -t`; the built-in log renders templates (read skill: jujutsu)"
+---
+id: jj-status-r
+language: bash
+rule:
+  pattern: jj status -r
+message: "Use `vcs-file-diff` instead of `jj status -r`; diff a file or the whole tree between two revisions (read skill: jujutsu)"
+---
+id: jj-status-v
+language: bash
+rule:
+  pattern: jj status -v
+message: "Use `vcs-file-diff` instead of `jj status -v`; run without extra flags (read skill: jujutsu)"
+---
+id: jj-status-json
+language: bash
+rule:
+  pattern: jj status --json
+message: "Use `vcs-file-diff` instead of `jj status --json`; the built-in diff returns structured output (read skill: jujutsu)"
+---
+id: jj-status-no-graph
+language: bash
+rule:
+  pattern: jj status --no-graph
+message: "Use `vcs-file-diff` instead of `jj status --no-graph`; the built-in diff renders text-only output (read skill: jujutsu)"
+---
+id: jj-status-revisions
+language: bash
+rule:
+  pattern: jj status --revisions
+message: "Use `vcs-file-diff` instead of `jj status --revisions`; it always shows the working tree (read skill: jujutsu)"
+---
+id: jj-show-file
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+show\\s+(?:\\S+\\s+)*--file(\\s|$)"
+message: "Use `vcs-file-diff` instead of `jj show --file`; diff a specific file between revisions (read skill: jujutsu)"
+---
+id: jj-show-p
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+show\\s+(?:\\S+\\s+)*-p(\\s|$)"
+message: "Use `vcs-file-diff` instead of `jj show -p`; it produces diff output (read skill: jujutsu)"
+---
+id: jj-show-stat
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+show\\s+(?:\\S+\\s+)*--stat(\\s|$)"
+message: "Use `vcs-file-diff` instead of `jj show --stat`; it shows change statistics (read skill: jujutsu)"
+---
+id: jj-show-no-graph
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+show\\s+(?:\\S+\\s+)*--no-graph(\\s|$)"
+message: "Use `vcs-file-diff` instead of `jj show --no-graph`; the built-in diff renders text-only output (read skill: jujutsu)"
+---
+id: jj-show-diff-description
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+show\\s+(?:\\S+\\s+)*--diff-description(\\s|$)"
+message: "Use `vcs-file-history-show` instead of `jj show --diff-description`; read the diff description at a revision (read skill: jujutsu)"
+---
+id: jj-diff-name-only-type
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+diff\\s+--name-only\\s+(?:\\S+\\s+)*--type(\\s|$)"
+message: "Use `vcs-file-diff` instead of `jj diff --name-only --type`; it reports file type changes (read skill: jujutsu)"
+---
+id: jj-diff-no-color
+language: bash
+rule:
+  pattern: jj diff --no-color
+message: "Use `vcs-file-diff` instead of `jj diff --no-color`; the built-in diff outputs plain text (read skill: jujutsu)"
+---
+id: jj-diff-summarize
+language: bash
+rule:
+  pattern: jj diff --summarize
+message: "Use `vcs-file-diff` instead of `jj diff --summarize`; use the summary view (read skill: jujutsu)"
+---
+id: jj-diff-unified
+language: bash
+rule:
+  pattern: jj diff --unified
+message: "Use `vcs-file-diff` instead of `jj diff --unified`; control the diff context (read skill: jujutsu)"
+---
+id: jj-diff-limit
+language: bash
+rule:
+  pattern: jj diff --limit
+message: "Use `vcs-file-diff` instead of `jj diff --limit`; use the summary view or bound the output (read skill: jujutsu)"
+---
+id: jj-new-empty
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+new\\s+(?:\\S+\\s+)*--empty(\\s|$)"
+message: "Use `jj new -m 'message'` — empty commits are created by default (read skill: jujutsu)"
+---
+id: jj-new-allow-empty
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+new\\s+(?:\\S+\\s+)*--allow-empty(\\s|$)"
+message: "Use `jj new -m 'message'` — empty changes are created by default (read skill: jujutsu)"
+---
+id: jj-new-q
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+new\\s+(?:\\S+\\s+)*-q(\\s|$)"
+message: "Omit quiet flag — `jj` is non-interactive by default (read skill: jujutsu)"
+---
+id: jj-rebase-from
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+rebase\\s+(?:\\S+\\s+)*--from(\\s|$)"
+message: "Use `jj rebase -s <revset>` (source) to specify source revisions (read skill: jujutsu)"
+---
+id: jj-describe-revision
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+describe\\s+(?:\\S+\\s+)*--revision(\\s|$)"
+message: "Use `jj describe -r <revset>` to target a revision (read skill: jujutsu)"
+---
+id: jj-describe-committer
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+describe\\s+(?:\\S+\\s+)*--committer(\\s|$)"
+message: "Set committer info via git config, not per-revision (read skill: jujutsu)"
+---
+id: jj-squash-c
+language: bash
+rule:
+  pattern: jj squash -c
+message: "Use `jj squash -r <revset>` (revision) to specify revisions (read skill: jujutsu)"
+---
+id: jj-split-files
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+split\\s+(?:\\S+\\s+)*--files(\\s|$)"
+message: "Pass file paths as positional arguments to `jj split` (read skill: jujutsu)"
+---
+id: jj-split-from
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+split\\s+(?:\\S+\\s+)*--from(\\s|$)"
+message: "Use `jj split -o`/`--onto <revset>` to place the split part (read skill: jujutsu)"
+---
+id: jj-abandon-all
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+abandon\\s+(?:\\S+\\s+)*--all(\\s|$)"
+message: "Pass revision(s) directly to `jj abandon` (read skill: jujutsu)"
+---
+id: jj-abandon-f
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+abandon\\s+(?:\\S+\\s+)*-f(\\s|$)"
+message: "Pass revision(s) directly to `jj abandon` (read skill: jujutsu)"
+---
+id: jj-resolve-list-conflicts
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+resolve\\s+(?:\\S+\\s+)*--list-conflicts(\\s|$)"
+message: "Use `vcs-conflicts` to list conflicts (read skill: jujutsu)"
+---
+id: jj-resolve-all
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+resolve\\s+(?:\\S+\\s+)*--all(\\s|$)"
+message: "Pass file paths to `jj resolve` to resolve specific conflicts (read skill: jujutsu)"
+---
+id: jj-resolve-use
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+resolve\\s+(?:\\S+\\s+)*--use(\\s|$)"
+message: "Edit conflict markers manually or use `jj diffedit` (read skill: jujutsu)"
+---
+id: jj-resolve-no-edit
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+resolve\\s+(?:\\S+\\s+)*--no-edit(\\s|$)"
+message: "Use `vcs-conflicts` to check conflicts (read skill: jujutsu)"
+---
+id: jj-bookmark-set-m
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+bookmark\\s+set\\s+(?:\\S+\\s+)*-m(\\s|$)"
+message: "Use `jj bookmark set <name> -r <revset>` to set a bookmark (read skill: jujutsu)"
+---
+id: jj-bookmark-set-at
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+bookmark\\s+set\\s+(?:\\S+\\s+)*--at(\\s|$)"
+message: "Use `jj bookmark set --at-operation <op>` or `-r <revset>` (read skill: jujutsu)"
+---
+id: jj-bookmark-move-r
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+bookmark\\s+move\\s+(?:\\S+\\s+)*-r(\\s|$)"
+message: "Use `jj bookmark move -t`/`--to <revset>` to specify the target revision (read skill: jujutsu)"
+---
+id: jj-op-log-l
+language: bash
+rule:
+  pattern: jj op log -l
+message: "Use `vcs-oplog` instead of `jj op log -l`; pass a limit to bound the operation log (read skill: jujutsu)"
+---
+id: jj-op-log-all
+language: bash
+rule:
+  pattern: jj op log --all
+message: "Use `vcs-oplog` instead of `jj op log --all`; the built-in log lists all operations newest-first (read skill: jujutsu)"
+---
+id: jj-config-global
+language: bash
+rule:
+  pattern: jj config --global
+message: "Use `jj config edit` for repo config or edit `~/.jjconfig.toml` (read skill: jujutsu)"
+---
+id: jj-undo-r
+language: bash
+rule:
+  pattern: jj undo -r
+message: "Use `vcs-oplog` instead of `jj undo -r`; inspect per-operation state in the built-in operation log (read skill: jujutsu)"
+---
+id: jj-workspace-switch
+language: bash
+rule:
+  pattern: jj workspace switch
+message: "Use `jj workspace list` to see workspaces (read skill: jujutsu)"
+---
+id: jj-workspace-list-verbose
+language: bash
+rule:
+  pattern: jj workspace list --verbose
+message: "Use `jj workspace list` without flags (read skill: jujutsu)"
+---
+id: jj-workspace-root
+language: bash
+rule:
+  pattern: jj workspace root
+message: "Run `jj workspace root` without arguments (read skill: jujutsu)"
+---
+id: jj-restore-file
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+restore\\s+(?:\\S+\\s+)*--file(\\s|$)"
+message: "Pass file paths as positional arguments to `jj restore` (read skill: jujutsu)"
+---
+id: jj-cat
+language: bash
+rule:
+  pattern: jj cat
+message: "Use `vcs-file-history-show` instead of `jj cat`; read a file's content at a given revision (read skill: jujutsu)"
+---
+id: jj-print
+language: bash
+rule:
+  pattern: jj print
+message: "Use `vcs-file-history-show` instead of `jj print`; read a file's content at a given revision (read skill: jujutsu)"
+---
+id: jj-export
+language: bash
+rule:
+  pattern: jj export
+message: "Use `vcs-file-diff` instead of `jj export`; inspect changes between two revisions (read skill: jujutsu)"
+---
+id: jj-fold
+language: bash
+rule:
+  pattern: jj fold
+message: "Use `jj squash` to combine commits (read skill: jujutsu)"
+---
+id: jj-files
+language: bash
+rule:
+  pattern: jj files
+message: "Use `vcs-file-history` instead of `jj files`; commit history for a file with resolved git hash + jj change id (read skill: jujutsu)"
+---
+id: jj-reset
+language: bash
+rule:
+  pattern: jj reset
+message: "Use `jj restore` to revert file changes or `jj abandon` to discard commits (read skill: jujutsu)"
+---
+id: jj-branch
+language: bash
+rule:
+  pattern: jj branch
+message: "Use `jj bookmark` for bookmark operations (read skill: jujutsu)"
+---
+id: jj-add
+language: bash
+rule:
+  pattern: jj add
+message: "Use `jj describe -m 'message'` — changes are tracked automatically in jj (read skill: jujutsu)"
+---
+id: jj-stash
+language: bash
+rule:
+  pattern: jj stash
+message: "Use `jj squash` to move changes between commits or `jj new` to save work (read skill: jujutsu)"
+---
+id: jj-checkout
+language: bash
+rule:
+  pattern: jj checkout
+message: "Use `jj edit <rev>` to switch working copy (read skill: jujutsu)"
+---
+id: jj-init
+language: bash
+rule:
+  pattern: jj init
+message: "Use `jj git init` to initialize a jj repo with git (read skill: jujutsu)"
+---
+id: jj-annotate
+language: bash
+rule:
+  pattern: jj annotate
+message: "Use `vcs-file-history` instead of `jj annotate`; commit history for a file with resolved git hash + jj change id (read skill: jujutsu)"
+---
+id: jj-blame
+language: bash
+rule:
+  pattern: jj blame
+message: "Use `vcs-file-history` instead of `jj blame`; commit history for a file with resolved git hash + jj change id (read skill: jujutsu)"
+---
+id: jj-merge
+language: bash
+rule:
+  pattern: jj merge
+message: "Use `jj new <rev1> <rev2>` to create a merge commit (read skill: jujutsu)"
+---
+id: jj-drop
+language: bash
+rule:
+  pattern: jj drop
+message: "Use `jj abandon <rev>` to remove a commit (read skill: jujutsu)"
+---
+id: jj-ls
+language: bash
+rule:
+  pattern: jj ls
+message: "Use `vcs-log` instead of `jj ls`; the built-in log lists commits (read skill: jujutsu)"
+---
+id: jj-diffstat
+language: bash
+rule:
+  pattern: jj diffstat
+message: "Use `vcs-file-diff` instead of `jj diffstat`; it shows change statistics (read skill: jujutsu)"
+---
+id: jj-remote
+language: bash
+rule:
+  pattern: jj remote
+message: "Use `jj git remote` for git remote operations (read skill: jujutsu)"
+---
+id: jj-rm
+language: bash
+rule:
+  pattern: jj rm
+message: "Delete files normally, then `jj describe -m 'message'` to commit (read skill: jujutsu)"
+---
+id: jj-help
+language: bash
+rule:
+  pattern: jj help
+message: "Use `jj --help` or `jj <subcommand> --help` (read skill: jujutsu)"
+---
+id: jj-changes
+language: bash
+rule:
+  pattern: jj changes
+message: "Use `jj status` to see working copy changes (read skill: jujutsu)"
+---
+id: jj-conflict
+language: bash
+rule:
+  pattern: jj conflict
+message: "Use `vcs-conflicts` to find conflicts (read skill: jujutsu)"
+---
+id: jj-parents
+language: bash
+rule:
+  pattern: jj parents
+message: "Use `vcs-log` instead of `jj parents`; use the parent revision scope (read skill: jujutsu)"
+---
+id: jj-hunk
+language: bash
+rule:
+  pattern: jj hunk
+message: "Use `vcs-hunk-list` instead of `jj hunk`; it lists the diff hunks of a revision (read skill: jj-hunk)"
+---
+id: jj-templates
+language: bash
+rule:
+  pattern: jj templates
+message: "Use `jj log -T '<template>'` for custom output formatting (read skill: jujutsu)"
+---
+id: jj-abandoned
+language: bash
+rule:
+  pattern: jj abandoned
+message: "Use `vcs-log` instead of `jj abandoned`; use the hidden-revision scope (read skill: jujutsu)"
+---
+id: jj-weave
+language: bash
+rule:
+  pattern: jj weave
+message: "Use `jj parallelize` to make revisions siblings (read skill: jujutsu)"
+---
+id: jj-abort
+language: bash
+rule:
+  pattern: jj abort
+message: "Use `jj undo` to reverse the last operation (read skill: jujutsu)"
+---
+id: jj-read
+language: bash
+rule:
+  pattern: jj read
+message: "Use `vcs-file-history-show` instead of `jj read`; read a file's content at a given revision (read skill: jujutsu)"
+---
+id: jj-git-ignore-track
+language: bash
+rule:
+  pattern: jj git-ignore-track
+message: "Use `jj file untrack <paths>` to stop tracking files (read skill: jujutsu)"
+---
+id: jj-file-untrack
+language: bash
+rule:
+  pattern: jj file-untrack
+message: "Use `jj file untrack <paths>` (space, not hyphen) (read skill: jujutsu)"
+---
+id: jj-backout
+language: bash
+rule:
+  pattern: jj backout
+message: "Use `jj revert -r <rev> --onto <target>` to back out changes, or `jj abandon <rev>` to remove commits (read skill: jujutsu)"
+---
+id: jj-backto
+language: bash
+rule:
+  pattern: jj backto
+message: "Use `jj revert -r <rev> --onto <target>` to back out changes, or `jj abandon <rev>` to remove commits (read skill: jujutsu)"
+---
+id: jj-restore-source
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+restore\\s+(?:\\S+\\s+)*--source(\\s|$)"
+message: "Use `jj restore --from <rev> <files>` to restore from a revision"
+---
+id: jj-restore-from-stateful
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+restore\\s+(?:\\S+\\s+)*?[^-]\\S*(?:\\s+\\S+)*\\s+--from(\\s|$)"
+message: "Place `--from` before file paths: `jj restore --from <rev> <files>`"
+---
+id: jj-squash-changes-from
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+squash\\s+(?:\\S+\\s+)*--changes-from(\\s|$)"
+message: "Use `jj squash --from <revset>` to specify source revisions"
+---
+id: jj-rebase-dest
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+rebase\\s+(?:\\S+\\s+)*--dest(\\s|$)"
+message: "Use `jj rebase --destination <revset>` to specify destination"
+---
+id: jj-describe-f
+language: bash
+rule:
+  pattern: jj describe -f
+message: "Use `jj describe -r <revset>` to target a revision"
+---
+id: jj-git-init-q
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+git\\s+init\\s+(?:\\S+\\s+)*-q(\\s|$)"
+message: "Use `jj git init` without flags — it is non-interactive by default"
+---
+id: jj-git-add
+language: bash
+rule:
+  pattern: git add
+message: "Use `jj describe -m 'message'` — edits are committed directly (read skill: jujutsu)"
+---
+id: jj-git-commit
+language: bash
+rule:
+  pattern: git commit
+message: "Use `jj commit` to finish the current change (read skill: jujutsu)"
+---
+id: jj-git-status
+language: bash
+rule:
+  pattern: git status
+message: "Use `vcs-file-diff` instead of `git status` (read skill: jujutsu)"
+---
+id: jj-git-push
+language: bash
+rule:
+  pattern: git push
+message: "Use `jj git push` instead (read skill: jujutsu)"
+---
+id: jj-git-pull
+language: bash
+rule:
+  pattern: git pull
+message: "Use `jj git fetch` instead (read skill: jujutsu)"
+---
+id: jj-git-merge
+language: bash
+rule:
+  pattern: git merge
+message: "Use `jj new x y` to create a merge change (read skill: jujutsu)"
+---
+id: jj-git-branch
+language: bash
+rule:
+  pattern: git branch
+message: "Use `jj bookmark` instead (read skill: jujutsu)"
+---
+id: jj-git-checkout
+language: bash
+rule:
+  pattern: git checkout
+message: "Use `jj new <rev>` to check out a revision or `jj restore <paths>` to discard changes (read skill: jujutsu)"
+---
+id: jj-git-reset
+language: bash
+rule:
+  pattern: git reset
+message: "Use `jj abandon` or `jj undo` instead (read skill: jujutsu)"
+---
+id: jj-git-revert
+language: bash
+rule:
+  pattern: git revert
+message: "Use `jj revert -r <rev> --onto <target>` (or `--insert-after`/`--insert-before`) instead (read skill: jujutsu)"
+---
+id: jj-git-stash
+language: bash
+rule:
+  pattern: git stash
+message: "Use `jj squash` or `jj new` to save work (read skill: jujutsu)"
+---
+id: jj-git-tag
+language: bash
+rule:
+  pattern: git tag
+message: "Use `jj bookmark create` instead (read skill: jujutsu)"
+---
+id: jj-git-init
+language: bash
+rule:
+  pattern: git init
+message: "Use `jj git init` instead (read skill: jujutsu)"
+---
+id: jj-git-config
+language: bash
+rule:
+  pattern: git config
+message: "Config lives in `.jj/repo/config.toml` (read skill: jujutsu)"
+---
+id: jj-git-remote
+language: bash
+rule:
+  pattern: git remote
+message: "Use `jj git remote` instead (read skill: jujutsu)"
+---
+id: jj-git-fetch
+language: bash
+rule:
+  pattern: git fetch
+message: "Use `jj git fetch` instead (read skill: jujutsu)"
+---
+id: jj-git-rebase
+language: bash
+rule:
+  pattern: git rebase
+message: "Use `jj rebase` instead (read skill: jujutsu)"
+---
+id: jj-git-restore
+language: bash
+rule:
+  pattern: git restore
+message: "Use `jj restore` instead (read skill: jujutsu)"
+---
+id: jj-git-worktree
+language: bash
+rule:
+  pattern: git worktree
+message: "Use `jj workspace add <path>` to add a worktree (read skill: jujutsu)"
+---
+id: jj-git-clean
+language: bash
+rule:
+  pattern: git clean
+message: "Use `jj file untrack <paths>` instead (read skill: jujutsu)"
+---
+id: jj-edit
+language: bash
+rule:
+  pattern: jj edit
+message: "Use `jj new <rev> -m 'message'` to add a change on top of a revision, or `jj squash -r <rev>` to merge it into the parent (read skill: jujutsu)"
+---
+id: jj-revert
+language: bash
+rule:
+  pattern: jj revert
+message: "Read VCS state through the built-in tools — `vcs-log`, `vcs-file-diff`, or `vcs-file-history-show` — instead of raw jj/git commands in bash."
+---
+id: jj-restore
+language: bash
+rule:
+  pattern: jj restore
+message: "Read VCS state through the built-in tools — `vcs-log`, `vcs-file-diff`, or `vcs-file-history-show` — instead of raw jj/git commands in bash."
+---
+id: jj-diffedit
+language: bash
+rule:
+  pattern: jj diffedit
+message: "Read VCS state through the built-in tools — `vcs-log`, `vcs-file-diff`, or `vcs-file-history-show` — instead of raw jj/git commands in bash."
+---
+id: jj-simplify
+language: bash
+rule:
+  pattern: jj simplify
+message: "Read VCS state through the built-in tools — `vcs-log`, `vcs-file-diff`, or `vcs-file-history-show` — instead of raw jj/git commands in bash."
+---
+id: jj-forget
+language: bash
+rule:
+  pattern: jj forget
+message: "Read VCS state through the built-in tools — `vcs-log`, `vcs-file-diff`, or `vcs-file-history-show` — instead of raw jj/git commands in bash."
+---
+id: jj-undo
+language: bash
+rule:
+  pattern: jj undo
+message: "Read VCS state through the built-in tools — `vcs-log`, `vcs-file-diff`, or `vcs-file-history-show` — instead of raw jj/git commands in bash."
+---
+id: jj-squash
+language: bash
+rule:
+  pattern: jj squash
+message: "Use non-interactive form with `-m 'message'` (read skill: jujutsu)"
+---
+id: jj-split
+language: bash
+rule:
+  pattern: jj split
+message: "Use non-interactive form with `-m 'message'` (read skill: jujutsu)"
+---
+id: jj-describe
+language: bash
+rule:
+  pattern: jj describe
+message: "Use non-interactive form with `-m 'message'` (read skill: jujutsu)"
+---
+id: jj-desc
+language: bash
+rule:
+  pattern: jj desc
+message: "Use non-interactive form with `-m 'message'` (read skill: jujutsu)"
+---
+id: jj-commit
+language: bash
+rule:
+  pattern: jj commit
+message: "Use non-interactive form with `-m 'message'` (read skill: jujutsu)"
+---
+id: jj-anyof-i-interactive-tool
+language: bash
+rule:
+  kind: program
+  regex: "(?:^|[;&|])\\s*jj\\s+(?:[^\\s;&|]+\\s+)*(-i|--interactive|--tool)(\\s|$)"
+message: "Use non-interactive alternatives instead of `-i`, `--interactive`, or `--tool` (read skill: jujutsu)"
+---
+id: jj-git-push-2
+language: bash
+rule:
+  pattern: jj git push
+message: "pushing to remote. Verify the target branch and remote"

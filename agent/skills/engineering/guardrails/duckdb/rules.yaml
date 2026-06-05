@@ -1,0 +1,183 @@
+# duckdb guardrail rules — data file for hook.nu (`open --raw | from yaml`).
+# Source: 01-guardrails-rules.tsv L13-L36 (extensions/guardrails/duckdb-syntax.ts,
+# plan §3 group 12). 24 rules, all matched_tool=duckdb-eval, input key `command`.
+# Order = TSV order; the handler stops at the FIRST hit.
+#
+# kind=rg — PCRE2 pattern for `rg --pcre2 -q` over the whitespace-collapsed
+#          single-line command (SDK seq = token ORDER, any gap, one segment;
+#          rg's `.*` cannot cross newlines, hence the collapse). SDK word
+#          tokens are bounded by the SDK word set [A-Za-z0-9_.@%$-] (a
+#          superset of the PCRE word class — `.` `-` `@` `%` `$` are word
+#          chars in the SDK, not in `\b`), so boundaries are explicit
+#          lookbehind/lookahead instead of \b. `(?i)` mirrors the SDK's
+#          case-insensitive word match; L14 re-arms case sensitivity with
+#          `(?-i)` before the raw-string prefix `r'` (the SDK regex element
+#          is case-sensitive and tests the raw-string token value, which
+#          includes the `r'` prefix).
+# kind=nu — space-bounded whole-token CONTAINS over the lowercased token
+#          stream (SDK contains = consecutive token values, case-insensitive
+#          exact equality; the stream is built with `split row --regex` on
+#          the non-word set — a global split, since `str replace --regex`
+#          is first-match-only in nushell 0.114.1).
+#
+# pattern/message are block scalars (|-) so backslashes, quotes and backticks
+# stay byte-exact (no YAML escape interpretation).
+
+- id: l13-auto-detect-on
+  kind: rg
+  pattern: |-
+    (?i)(?<![A-Za-z0-9_.@%$-])auto_detect(?![A-Za-z0-9_.@%$-]).*(?<![A-Za-z0-9_.@%$-])on(?![A-Za-z0-9_.@%$-])
+  message: |-
+    Use `read_csv_auto('file.csv')` — auto-detection is default, no `AUTO_DETECT ON` option (read skill: duckdb)
+
+- id: l14-regexp-raw-string
+  kind: rg
+  pattern: |-
+    (?i)(?<![A-Za-z0-9_.@%$-])regexp_extract(?![A-Za-z0-9_.@%$-]).*(?-i)(?<![A-Za-z0-9_.@%$-])r'
+  message: |-
+    Use regular strings with doubled backslashes for regex: `regexp_extract(col, '\d+', 1)` (read skill: duckdb)
+
+- id: l15-string-to-split-to-array
+  kind: nu
+  words: string_to_split_to_array
+  message: |-
+    Use `string_to_array(str, delimiter)` or `regexp_extract_all` for splitting strings (read skill: duckdb)
+
+- id: l16-list-agg
+  kind: nu
+  words: list_agg
+  message: |-
+    Use `list(expr)` to aggregate rows into a list, or `list_aggr(list(expr), 'sum')` to apply a named aggregate (read skill: duckdb)
+
+- id: l17-string-agg
+  kind: nu
+  words: string_agg
+  message: |-
+    Use `string_agg(col, ', ')` to aggregate strings with a delimiter (read skill: duckdb)
+
+- id: l18-initcap
+  kind: nu
+  words: initcap
+  message: |-
+    Use `upper(substr(col,1,1)) || lower(substr(col,2))` or `regexp_replace` to capitalize (read skill: duckdb)
+
+- id: l19-regexp-like
+  kind: nu
+  words: regexp_like
+  message: |-
+    Use `col ~ 'pattern'` or `regexp_matches(col, 'pattern')` for regex matching (read skill: duckdb)
+
+- id: l20-regexp-count
+  kind: nu
+  words: regexp_count
+  message: |-
+    Use `length(regexp_extract_all(col, 'pattern'))` to count regex matches (read skill: duckdb)
+
+- id: l21-regexp-split-to-table
+  kind: nu
+  words: regexp_split_to_table
+  message: |-
+    Use `unnest(string_split_regex(col, 'pattern'))` or `string_split(col, delimiter)` for splitting strings (read skill: duckdb)
+
+- id: l22-copy-to
+  kind: rg
+  pattern: |-
+    (?i)(?<![A-Za-z0-9_.@%$-])copy(?![A-Za-z0-9_.@%$-]).*(?<![A-Za-z0-9_.@%$-])to(?![A-Za-z0-9_.@%$-])
+  message: |-
+    Use `COPY (SELECT ...) TO 'file.csv' (HEADER TRUE)` or export via the `write` tool (read skill: duckdb)
+
+- id: l23-insert-into-read-csv-auto
+  kind: nu
+  words: insert into read_csv_auto
+  message: |-
+    Load into a temp table: `CREATE TEMP TABLE t AS SELECT * FROM read_csv_auto('file.csv')` (read skill: duckdb)
+
+- id: l24-update-read-csv-auto
+  kind: nu
+  words: update read_csv_auto
+  message: |-
+    Load into a temp table first — `read_csv_auto` is a read-only table function (read skill: duckdb)
+
+- id: l25-load-csv-from
+  kind: nu
+  words: load csv from
+  message: |-
+    Use `SELECT * FROM read_csv_auto('file.csv')` to load CSV files (read skill: duckdb)
+
+- id: l26-like-any
+  kind: nu
+  words: like any
+  message: |-
+    Use `col LIKE 'pattern1' OR col LIKE 'pattern2'` or `col IN ('value1', 'value2')` (read skill: duckdb)
+
+- id: l27-duckdb-c
+  kind: nu
+  words: duckdb -c
+  message: |-
+    Write SQL directly inside duckdb-eval — no need to call `duckdb` as a subprocess (read skill: duckdb)
+
+- id: l28-duckdb-csv
+  kind: nu
+  words: duckdb -csv
+  message: |-
+    Write SQL directly inside duckdb-eval — no need to call `duckdb` as a subprocess (read skill: duckdb)
+
+- id: l29-where-over
+  kind: rg
+  pattern: |-
+    (?i)(?<![A-Za-z0-9_.@%$-])where(?![A-Za-z0-9_.@%$-]).*(?<![A-Za-z0-9_.@%$-])over(?![A-Za-z0-9_.@%$-])
+  message: |-
+    Wrap the query in a CTE or subquery — window functions are not allowed in WHERE clauses (read skill: duckdb)
+
+- id: l30-files-to-sniff
+  kind: rg
+  # SDK regex element /^files_to_sniff/ tests each token VALUE (case-
+  # sensitive; `^` = start of value): any word token or string content that
+  # starts with the prefix. The boundary lookbehind (no lookaheads needed —
+  # the regex has no trailing boundary) mirrors the token start.
+  pattern: |-
+    (?<![A-Za-z0-9_.@%$-])files_to_sniff
+  message: |-
+    Use `files_to_sniff = -1` in `read_csv_auto` options for all files (read skill: duckdb)
+
+- id: l31-overwrite-true
+  kind: nu
+  words: overwrite_true
+  message: |-
+    Use the bare `overwrite` keyword in COPY options: `COPY (SELECT ...) TO 'file.csv' (HEADER TRUE, overwrite)` (read skill: duckdb)
+
+- id: l32-read-csv-auto-with
+  kind: rg
+  pattern: |-
+    (?i)(?<![A-Za-z0-9_.@%$-])read_csv_auto(?![A-Za-z0-9_.@%$-]).*(?<![A-Za-z0-9_.@%$-])with(?![A-Za-z0-9_.@%$-])
+  message: |-
+    Use named options: `read_csv_auto('file.csv', header=true)` — no `WITH` clause (read skill: duckdb)
+
+- id: l33-union-by-name
+  kind: nu
+  words: union_by_name
+  message: |-
+    Set `union_by_name` in `read_csv_auto` options (read skill: duckdb)
+
+- id: l34-substr-unnest
+  kind: rg
+  pattern: |-
+    (?i)(?<![A-Za-z0-9_.@%$-])substr(?![A-Za-z0-9_.@%$-]).*(?<![A-Za-z0-9_.@%$-])unnest(?![A-Za-z0-9_.@%$-])
+  message: |-
+    Extract the string field first with `.field` access before calling substr (read skill: duckdb)
+
+- id: l35-nested-unnest
+  kind: rg
+  # Adjacent token pairs in the SDK (unnest, (, unnest, ( with no spread
+  # between): `(` is a standalone SQL operator token, whitespace is not a
+  # token, so `\s*` between the words/parens mirrors token adjacency.
+  pattern: |-
+    (?i)(?<![A-Za-z0-9_.@%$-])unnest(?![A-Za-z0-9_.@%$-])\s*\(\s*(?<![A-Za-z0-9_.@%$-])unnest(?![A-Za-z0-9_.@%$-])\s*\(
+  message: |-
+    Use `UNNEST(x, recursive := true)` instead of nested UNNEST calls (read skill: duckdb)
+
+- id: l36-case-then-0
+  kind: nu
+  words: case then 0
+  message: |-
+    Use explicit casts for consistent types in CASE expressions (read skill: duckdb)

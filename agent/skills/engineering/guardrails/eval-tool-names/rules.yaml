@@ -1,0 +1,30 @@
+# eval-tool-names guardrail rules — ast-grep --inline-rules blob for the
+# eval-tool-names hook (hook.nu). Split from bash-misc 2026-08-30, one
+# guardrail domain per content (naming-conventions).
+id: nu-repl
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*nu-repl\\b"
+message: "The tool is named `nu-eval` — use it for inline nushell code (read skill: nu)"
+---
+id: duckdb-repl
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*duckdb-repl\\b"
+message: "The tool is named `duckdb-eval` — use it for inline DuckDB SQL (read skill: duckdb)"
+---
+id: bun-repl
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*bun-repl\\b"
+message: "The tool is named `bun-eval` — use it for inline JavaScript/TypeScript"
+---
+id: python-repl
+language: bash
+rule:
+  kind: program
+  regex: "^\\s*python-repl\\b"
+message: "The tool is named `python-eval` — use it for inline Python code"

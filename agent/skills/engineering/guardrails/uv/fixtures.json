@@ -1,0 +1,46 @@
+[
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "uv pip uninstall -y requests"
+      },
+      "toolCallId": "u1",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "without `-y`"
+    },
+    "id": "block-uv-pip-uninstall-y"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "uv run --with requests script.py"
+      },
+      "toolCallId": "u2",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "uv itself is fine - only uv pip uninstall -y and bare python/python3/pip/pip3 are blocked"
+    },
+    "id": "ok-uv-run"
+  }
+]

@@ -1,0 +1,38 @@
+# package-manager guardrail rules — ast-grep --inline-rules blob for the
+# package-manager hook (hook.nu). Split from bash-misc 2026-08-30, one
+# guardrail domain per content (naming-conventions).
+id: bun-add-g
+language: bash
+rule:
+  pattern: bun add -g
+message: "Install packages locally in the project with `bun add <package>`, not globally"
+---
+id: bun-install-g
+language: bash
+rule:
+  pattern: bun install -g
+message: "Install packages locally in the project with `bun add <package>`, not globally"
+---
+id: bunx-g
+language: bash
+rule:
+  pattern: bunx -g
+message: "Use `bunx <package>` to run a package directly without installing globally"
+---
+id: npm
+language: bash
+rule:
+  pattern: npm
+message: "Use Bun equivalents: `bun add`, `bun remove`, `bun run`, `bun install`"
+---
+id: npx
+language: bash
+rule:
+  pattern: npx
+message: "Use `bunx` to run packages"
+---
+id: bun-pm-trust
+language: bash
+rule:
+  pattern: bun pm trust
+message: "Managed by the user only"

@@ -1,0 +1,739 @@
+[
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "jj desc -m \"msg\""
+      },
+      "toolCallId": "jj20",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "allowlist: desc (the short form) with -m also passes through"
+    },
+    "id": "allow-jj-desc-m"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "cd /home/knoopx/Projects/knoopx/ninfer && jj squash -r uswutsqt -m 'feat(kv): add E8 compressed-KV storage, codecs, and 27B GQA attention routes' 2>&1 | head -5"
+      },
+      "toolCallId": "jj28",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "cd && prefix (cd-prefix correction): the segment-aware pre-check finds the `jj squash \u2026 -m` segment \u2014 -m in that segment's own tokens \u2014 so the allowlist wins over the jj-squash anyOf literal"
+    },
+    "id": "allow-jj-squash-m-cd-prefix"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "jj squash -m 'fix things'"
+      },
+      "toolCallId": "jj18",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "allowlist (jj.ts .run(\"\") row): the naive token pre-check with -m wins over the jj-squash anyOf literal"
+    },
+    "id": "allow-jj-squash-m"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx/.pi",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "git commit -m 'fix'"
+      },
+      "toolCallId": "jj16",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "jj commit",
+      "note": "git-in-jj-repo literal (jj.ts)"
+    },
+    "id": "block-git-commit"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx/.pi",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "git status --short"
+      },
+      "toolCallId": "jj15",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "vcs-file-diff",
+      "note": "git-in-jj-repo literal (jj.ts)"
+    },
+    "id": "block-git-status"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "jj bookmark set main -r @ -m \"msg\""
+      },
+      "toolCallId": "jj06",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "jj bookmark set <name> -r <revset>",
+      "note": "mid-spread -m after positional+flag spread (jj-flags bookmark set -m row)"
+    },
+    "id": "block-jj-bookmark-set"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "jj diff --name-only --type"
+      },
+      "toolCallId": "jj04",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "vcs-file-diff",
+      "note": "mid-spread 2-flag row (jj-flags): segment-anchored regex, both flags in order"
+    },
+    "id": "block-jj-diff-name-only-type"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "jj git push"
+      },
+      "toolCallId": "jj17",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "Verify the target branch",
+      "note": "confirm() row \u2192 hard block per decision D2"
+    },
+    "id": "block-jj-git-push"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "cd /repo && jj log -l 5"
+      },
+      "toolCallId": "jj02",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "vcs-log",
+      "note": "&& segment head: the literal matches at segment heads (test-runner house style)"
+    },
+    "id": "block-jj-log-l-segment"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "jj log -l 5"
+      },
+      "toolCallId": "jj01",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "vcs-log",
+      "note": "AST literal jj-log-l (jj-flags): jj log -l ... *; trailing arg 5 covered by the 0..N trailing"
+    },
+    "id": "block-jj-log-l"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx/Projects/knoopx/ninfer",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "jj merge -i"
+      },
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "note": "interactive-flags anyOf regex kept: `jj merge -i` (9 observed blocks) stays blocked; the jj-merge literal double-fire is uniq'd by the handler",
+      "reason_contains": "non-interactive"
+    },
+    "id": "block-jj-merge-interactive"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "jj merge"
+      },
+      "toolCallId": "jj07",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "jj new",
+      "note": "legacy subcommand literal (jj-subcommands); zero-arg covered by the 0..N trailing"
+    },
+    "id": "block-jj-merge"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "jj restore --from abc123 src/a.ts src/b.ts"
+      },
+      "toolCallId": "jj22",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "vcs-file-diff",
+      "note": "multiple paths after --from: still the anyOf literal only, no stateful message"
+    },
+    "id": "block-jj-restore-flag-first-files"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "jj restore --from abc123 src/a.ts"
+      },
+      "toolCallId": "jj21",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "vcs-file-diff",
+      "note": "stateful regex does NOT fire (flag-first order is not the violation); the jj.ts anyOf(jj restore) literal still blocks \u2014 faithful first-match-wins; hand-piped ast-grep shows exactly one hit (jj-restore), no stateful message"
+    },
+    "id": "block-jj-restore-flag-first"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "cd /repo && jj restore src/a.ts --from abc123"
+      },
+      "toolCallId": "jj13",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "Place `--from` before file paths",
+      "note": "stateful row fires on a && segment head (?:^|[;&|]) anchor"
+    },
+    "id": "block-jj-restore-from-segment"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "jj restore src/a.ts --from abc123"
+      },
+      "toolCallId": "jj12",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "Place `--from` before file paths",
+      "note": "stateful row: a non-flag positional precedes --from"
+    },
+    "id": "block-jj-restore-from"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "jj revert -r abc123 --onto def456"
+      },
+      "toolCallId": "jj09",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "vcs-file-diff",
+      "note": "anyOf(revert|restore|diffedit|simplify|forget|undo) expanded literal (jj.ts)"
+    },
+    "id": "block-jj-revert"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "cd /repo && jj show 1234 --file src/x.ts"
+      },
+      "toolCallId": "jj05",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "vcs-file-diff",
+      "note": "mid-spread single flag after a positional arg; && segment head via the (?:^|[;&|]) anchor"
+    },
+    "id": "block-jj-show-file-segment"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx/Projects/knoopx/ninfer",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "cd /home/knoopx/Projects/knoopx/ninfer && jj split --interactive"
+      },
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "note": "wrapped segment (`cd \u2026 && jj split --interactive`) still hits the bounded-spread interactive-flags rule",
+      "reason_contains": "non-interactive"
+    },
+    "id": "block-jj-split-interactive-wrapped"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "cd /home/knoopx/Projects/knoopx/ninfer && jj squash -r uswutsqt"
+      },
+      "toolCallId": "jj29",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "note": "cd && prefix WITHOUT -m: per-segment -m is required, so the allowlist does not fire and the jj-squash anyOf literal blocks at the && segment head (guards the cd-prefix fix against over-allowing)",
+      "reason_contains": "non-interactive"
+    },
+    "id": "block-jj-squash-cd-prefix-no-m"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "jj squash"
+      },
+      "toolCallId": "jj19",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "non-interactive",
+      "note": "anyOf family legacy literal \u2014 zero-arg form covered by the (s|$) boundary; the allowlist requires -m, so plain `jj squash` blocks"
+    },
+    "id": "block-jj-squash"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "jj status --json"
+      },
+      "toolCallId": "jj03",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "vcs-file-diff",
+      "note": "AST literal jj-status-json (jj-flags)"
+    },
+    "id": "block-jj-status-json"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx/Projects/knoopx/dylan-dlf",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "git remote rename origin dlf && git remote -v"
+      },
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "FP-cwd fix: plain git remote management in a non-jj repo; the jj-git-remote rule is dropped by the jj-repo gate"
+    },
+    "id": "ok-git-remote-plain-repo"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx/Projects/knoopx/dylan-dlf",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "git status --short"
+      },
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "FP-cwd fix: session cwd is a plain git repo (no .jj dir); the jj-repo gate drops the 20 plain-`git *` rule docs, so `git status` in a non-jj repo passes (3 observed false blocks in non-jj session cwds)"
+    },
+    "id": "ok-git-status-plain-repo"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx/Projects/knoopx/ninfer",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "jj bookmark set main -r @"
+      },
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "FP-valid: `jj bookmark set <name> -r @` is valid; the removed jj-r regex (any jj subcommand + `-r @`) blocked it"
+    },
+    "id": "ok-jj-bookmark-set-r-at"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "jj bookmark set main -r abc123"
+      },
+      "toolCallId": "jj25",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "the recommended `jj bookmark set <name> -r <revset>` form passes (no -m / --at / bare-@ revset)"
+    },
+    "id": "ok-jj-bookmark-set-r"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx/Projects/knoopx/ninfer",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "jj file list -r @-"
+      },
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "FP-valid fix: the removed jj-file-r regex blocked the rule's own recommended idiom `jj file list -r <revset>`; 28 observed blocks (e.g. `jj file list -r @-`, `jj file list -r 'root()'`)"
+    },
+    "id": "ok-jj-file-list-r"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx/Projects/knoopx/ninfer",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "cd /home/knoopx/Projects/knoopx/ninfer && jj log -r 'all()' -T 'change_id.shortest() \" \" commit_id.shortest() \" \" description.first_line() ' 2>/dev/null | grep -i \"e8\\|rotated\\|compressed\" | head; echo ===; jj log -r 'all()' -T 'change_id.shortest() \" \" commit_id.shortest() \" \" description.first_line() ' 2>/dev/null | head -20"
+      },
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "`grep -i` after the pipe is grep's case-insensitive flag, not jj's interactive flag; the interactive-flags token spread is bounded by [;&|] and cannot cross the pipe into the next command's flags"
+    },
+    "id": "ok-jj-log-grep-i-pipe"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "jj log --limit 5"
+      },
+      "toolCallId": "t4",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "good form: jj log --limit 5 must NOT be blocked"
+    },
+    "id": "ok-jj-log-limit"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "jj log"
+      },
+      "toolCallId": "jj23",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "plain jj log passes; only the listed -l/--limit-form flags block"
+    },
+    "id": "ok-jj-log-plain"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "jj log -r @-"
+      },
+      "toolCallId": "jj27",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "glued @- passes the -r @ regex via the (\\s|$) boundary group"
+    },
+    "id": "ok-jj-log-r-at-minus"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx/Projects/knoopx/ninfer",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "jj log -r @ --no-graph"
+      },
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "FP-valid fix: `-r @` is valid jj revision syntax (`jj log -r @` verified); the removed jj-r regex blocked it (14 observed false blocks)"
+    },
+    "id": "ok-jj-log-r-at"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "ls -la"
+      },
+      "toolCallId": "jj26",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "unrelated command yields no match"
+    },
+    "id": "ok-jj-plain"
+  }
+]

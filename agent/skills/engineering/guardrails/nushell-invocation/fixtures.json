@@ -1,0 +1,179 @@
+[
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "cd ~/.pi/agent/skills/skill-meta/scripts && /etc/profiles/per-user/knoopx/bin/nu -c 'glob \"/home/knoopx/.pi/agent/skills/duckdb/syntax/**/*.md\" | length'"
+      },
+      "toolCallId": "bm27",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "Invoke nu scripts directly",
+      "note": "unanchored regex (SDK regex() semantics) \u2014 a mid-segment nu -c still blocks"
+    },
+    "id": "block-nu-c-mid-segment"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "nu -c \"echo hello\""
+      },
+      "toolCallId": "bm26",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "Invoke nu scripts directly"
+    },
+    "id": "block-nu-c"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "nu /path/to/script.nu"
+      },
+      "toolCallId": "bm28",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "Invoke nu scripts directly"
+    },
+    "id": "block-nu-file"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "/bin/nu /home/knoopx/s/scripts/foo.nu"
+      },
+      "toolCallId": "bm91",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "note": "path-prefixed nu command still blocks (the (?:\\S*/)? prefix)",
+      "reason_contains": "Invoke nu scripts directly"
+    },
+    "id": "block-nu-path-prefixed"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "nu ./script.nu"
+      },
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "shebang"
+    },
+    "id": "block-nu-run"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "open 'data.csv' | get column1"
+      },
+      "toolCallId": "bm58",
+      "toolName": "nu-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "bash gate: a nu-eval tool call is not inspected (the source's bash tool gate)"
+    },
+    "id": "ok-nu-eval-tool"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "nu --help"
+      },
+      "toolCallId": "bm29",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "flag form, not script execution"
+    },
+    "id": "ok-nu-help"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "bash",
+    "event": {
+      "input": {
+        "command": "stat -c '%Y %n' /home/knoopx/.pi/agent/skills/engineering/hooks/thinking-level-drop.nu /home/knoopx/.pi/agent/skills/engineering/hooks/thinking-level-input.nu && date +%s"
+      },
+      "toolCallId": "bm90",
+      "toolName": "bash",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false,
+      "note": "two .nu file paths as arguments to another command are not nu script execution \u2014 a .nu file extension must not read as a nu command"
+    },
+    "id": "ok-nu-stat-args"
+  }
+]

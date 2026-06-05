@@ -1,0 +1,803 @@
+[
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT * FROM read_csv_auto('file.csv') AUTO_DETECT ON"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "no `AUTO_DETECT ON` option"
+    },
+    "id": "block-auto-detect-on"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT CASE THEN 0 ELSE 1 END FROM t"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "explicit casts"
+    },
+    "id": "block-case-then-0"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "COPY (SELECT * FROM t)\nTO '/tmp/file.csv' (HEADER TRUE)"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "export via the `write` tool"
+    },
+    "id": "block-copy-to"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "duckdb -c 'SELECT 1'"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "Write SQL directly"
+    },
+    "id": "block-duckdb-c"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "duckdb -csv 'SELECT 1'"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "Write SQL directly"
+    },
+    "id": "block-duckdb-csv"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT * FROM read_csv_auto('file.csv', files_to_sniff = 10)"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "files_to_sniff = -1"
+    },
+    "id": "block-files-to-sniff"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT initcap(col) FROM t"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "capitalize"
+    },
+    "id": "block-initcap"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "INSERT INTO read_csv_auto('file.csv') VALUES (1)"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "temp table"
+    },
+    "id": "block-insert-into-read-csv-auto"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT * FROM t WHERE col LIKE ANY (ARRAY['p1'])"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "col IN"
+    },
+    "id": "block-like-any"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT list_agg(col) FROM t"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "aggregate rows into a list"
+    },
+    "id": "block-list-agg"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "LOAD csv FROM 'file.csv'"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "load CSV files"
+    },
+    "id": "block-load-csv-from"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT UNNEST(  UNNEST(x)  ) FROM t"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "recursive := true"
+    },
+    "id": "block-nested-unnest"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT * FROM t WHERE OVERWRITE_TRUE"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "bare `overwrite` keyword"
+    },
+    "id": "block-overwrite-true"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT * FROM read_csv_auto('file.csv')\nWITH (header=true)"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "no `WITH` clause"
+    },
+    "id": "block-read-csv-auto-with"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT regexp_count(col, 'pattern') FROM t"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "count regex matches"
+    },
+    "id": "block-regexp-count"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT regexp_like(col, 'pattern') FROM t"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "regexp_matches"
+    },
+    "id": "block-regexp-like"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT regexp_extract(col, r'\\d+', 1) FROM t"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "doubled backslashes"
+    },
+    "id": "block-regexp-raw-string"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT * FROM regexp_split_to_table(col, 'pattern')"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "string_split_regex"
+    },
+    "id": "block-regexp-split-to-table"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT string_agg(col, ', ') FROM t"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "to aggregate strings with a delimiter"
+    },
+    "id": "block-string-agg"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT string_to_split_to_array(col, ',') FROM t"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "string_to_array"
+    },
+    "id": "block-string-to-split-to-array"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT substr(unnest(x)) FROM t"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "Extract the string field first"
+    },
+    "id": "block-substr-unnest"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT * FROM read_csv_auto('file.csv', union_by_name)"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "Set `union_by_name`"
+    },
+    "id": "block-union-by-name"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "UPDATE read_csv_auto('file.csv') SET x=1"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "read-only table function"
+    },
+    "id": "block-update-read-csv-auto"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT * FROM t\nWHERE OVER()"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": true,
+      "reason_contains": "window functions"
+    },
+    "id": "block-where-over"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT * FROM read_csv_auto('file.csv', auto_detect=true)"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false
+    },
+    "id": "ok-auto-detect-option"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT COPY"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false
+    },
+    "id": "ok-copy-without-to"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT count(*) FROM t"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false
+    },
+    "id": "ok-count-star"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT * FROM t WHERE col LIKE 'p1' OR col LIKE 'p2'"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false
+    },
+    "id": "ok-like-or-chained"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT list_aggr([1,2,3], 'sum') FROM t"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false
+    },
+    "id": "ok-list-aggr"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT list(col) FROM t"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false
+    },
+    "id": "ok-list-aggregate"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT a.val, b.val FROM t, UNNEST(t.arr1) AS a(val), UNNEST(t.arr2) AS b(val)"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false
+    },
+    "id": "ok-multiple-unnest"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT col ~ 'pattern' FROM t"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false
+    },
+    "id": "ok-regex-like-operator"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT regexp_extract(col, 'pattern', 1) FROM t"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false
+    },
+    "id": "ok-regexp-extract-regular"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT value FROM t, UNNEST(t.arr) AS ref(value)"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false
+    },
+    "id": "ok-unnest-alias"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT unnest FROM t, UNNEST(t.arr)"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false
+    },
+    "id": "ok-unnest-column-name"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT unnest(string_split_regex(col, 'pattern')) FROM t"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false
+    },
+    "id": "ok-unnest-string-split-regex"
+  },
+  {
+    "context": {
+      "cwd": "/home/knoopx",
+      "hasSignal": false,
+      "hasUI": true,
+      "mode": "default"
+    },
+    "domain": "duckdb",
+    "event": {
+      "input": {
+        "command": "SELECT unnest.text FROM t, UNNEST(t.struct_arr)"
+      },
+      "toolCallId": "t1",
+      "toolName": "duckdb-eval",
+      "type": "tool_call"
+    },
+    "expected": {
+      "block": false
+    },
+    "id": "ok-unnest-struct-field"
+  }
+]
