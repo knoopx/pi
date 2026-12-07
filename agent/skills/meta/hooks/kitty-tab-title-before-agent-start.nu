@@ -4,8 +4,6 @@ def main [] {
 try {
     let payload = (^cat | from json)
 
-    if ($env | get TERMINATE_SESSION? | default "") == "1" { exit 0 }
-
     let prompt = $payload.event?.prompt?
     if $prompt == null or ($prompt | is-empty) { exit 0 }
     let win = $env.KITTY_WINDOW_ID?

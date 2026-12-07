@@ -77,28 +77,11 @@ def session-id [f: string] {
     $id
 }
 
-def subagent-files [parent_key: string] {
-    let state_root = ($env.XDG_STATE_HOME? | default ($nu.home-dir | path join ".local" "state"))
-    let dir = ($state_root | path join "pi" $parent_key "sessions")
-    (glob ($dir | path join "*.jsonl") | default [])
-    | each {|f|
-        let has_user = (open --raw $f | lines | where {|l| $l | str contains '"role":"user"'} | length)
-        if ($has_user > 0) { $f } else { null }
-    }
-    | where {|f| $f != null}
-}
-
 def clean-task-text [raw: string] {
     $raw
     | lines
     | each {|l| $l | str trim}
     | where {|l| ($l | str length) > 0}
-    | where {|l| $l != "## Delegation Chain"}
-    | where {|l| $l != "Delegation Chain:"}
-    | where {|l| ($l | str contains " -> ") == false}
-    | where {|l| $l != "## Task"}
-    | where {|l| $l != "Task:"}
-    | where {|l| ($l | str starts-with "You are a delegated") == false}
     | first
     | default ""
 }
@@ -130,46 +113,6 @@ def file-start-time [f: string] {
     } else {
         $parsed
     }
-}
-
-def delegation-agent [f: string] {
-    let entries = (session-jsonl-messages $f)
-    let first_user = ($entries | where {|e| $e.message?.role? == "user"} | first)
-    if $first_user == null {
-        let msg = ("no user message in " + $f)
-        error make {msg: $msg}
-    }
-    let full = (
-        ($first_user.message?.content? | default [])
-        | each {|b| if ($b | describe) == "string" { $b } else { ($b.text? | default "") | into string } }
-        | str join " "
-    )
-    let chain_line = (
-        $full | lines | each {|l| $l | str trim} | where {|l| ($l | str contains " -> ")} | first | default ""
-    )
-    if ($chain_line | str length) == 0 {
-        return "-"
-    }
-    let tokens = (
-        $chain_line | split row " -> " | each {|t| $t | str trim} | where {|t| ($t | str length) > 0}
-    )
-    let last_tok = ($tokens | last | default "")
-    if not (($last_tok | str lowercase) | str starts-with "you") {
-        let msg = ("delegation chain in " + $f + " does not end with 'you': " + $chain_line)
-        return "-"
-    }
-    let count = ($tokens | length)
-    if $count < 2 {
-        let msg = ("delegation chain in " + $f + " too short: " + $chain_line)
-        return "-"
-    }
-    let agent_tok = ($tokens | get ($count - 2))
-    let agent_name = (if ($agent_tok | str contains "(") { ($agent_tok | split row "(" | first | str trim) } else { $agent_tok })
-    if ($agent_name | str lowercase) in ["root", "you", ""] {
-        let msg = ("delegation chain in " + $f + " has no agent name: " + $chain_line)
-        return "-"
-    }
-    $agent_name
 }
 
 def filename-uuid [f: string] {

@@ -58,18 +58,9 @@ def first-user-msg-text [f: string] {
     }
 }
 
-def render-row [row] {
-    let uuid_cell = ($row.uuid? | default "")
-    let rel = ($row.time? | default "")
-    let task = ($row.task? | default "")
-    let agent = ($row.agent? | default "")
+def render-row [uuid: string, task: string, rel: string] {
     let segs = (
-        [
-            $uuid_cell
-            $agent
-            $task
-            (if ($rel | str length) > 0 { $rel } else { "" })
-        ]
+        [$uuid, $task, $rel]
         | where {|s| ($s | str length) > 0}
     )
     ($segs | str join " · ")
@@ -80,50 +71,6 @@ def session-key [f: string] {
         (session-id $f)
     } catch {
         (filename-uuid $f)
-    }
-}
-
-def subagent-rows [uuid: string, prefix: string] {
-    let files = (subagent-files $uuid)
-    let file_count = ($files | length)
-
-    if $file_count == 0 {
-        []
-    } else {
-        let sorted = ($files | sort-by {|f| ($f | path basename)})
-        let count = ($sorted | length)
-
-        $sorted
-        | enumerate
-        | each {|item|
-            let idx = $item.index
-            let f = $item.item
-            let is_last = ($idx == ($count - 1))
-
-            let sub_key = (session-key $f)
-            let uuid12 = ($sub_key | str substring 0..11)
-
-            let st = (file-start-time $f)
-            let rel = (rel-time-label $st)
-            let task = (first-user-msg-text $f)
-            let agent = (delegation-agent $f)
-
-            let connector = (if $is_last { "└─ " } else { "├─ " })
-            let next_prefix = (if $is_last { ($prefix + "  ") } else { ($prefix + "│ ") })
-            let uuid_cell = ($prefix + $connector + $uuid12)
-
-            let this_row = {
-                uuid: $uuid_cell
-                time: $rel
-                task: $task
-                agent: $agent
-            }
-
-            let children = (subagent-rows $sub_key $next_prefix)
-
-            [$this_row] | append $children
-        }
-        | flatten
     }
 }
 
@@ -167,40 +114,26 @@ try {
 
     let main_count = ($main_entries | length)
 
-    let all_rows = (
+    let lines = (
         $main_entries
         | each {|entry|
-            let f = $entry.file
-            let uuid = $entry.key
-            let uuid12 = ($uuid | str substring 0..11)
             let rel = (rel-time-label $entry.start)
-            let task = (first-user-msg-text $f)
-
-            let main_row = {
-                uuid: $uuid12
-                time: $rel
-                task: $task
-                agent: ""
-            }
-            let children = (subagent-rows $uuid " ")
-            [$main_row] | append $children
+            let task = (first-user-msg-text $entry.file)
+            render-row ($entry.key | str substring 0..11) $task $rel
         }
-        | flatten
     )
 
-    let total_nodes = ($all_rows | length)
-    let tree_text = (
-        if ($all_rows | is-empty) {
+    let list_text = (
+        if ($lines | is-empty) {
             "(no sessions)"
         } else {
-            $all_rows | each {|r| render-row $r} | str join "\n"
+            $lines | str join "\n"
         }
     )
 
-    (build-result $"```\n($tree_text)\n```" {
+    (build-result $"```\n($list_text)\n```" {
         status: "ok"
         main_count: $main_count
-        total_nodes: $total_nodes
         limit: $limit
     }) | to json
 } catch {|err|
