@@ -73,13 +73,6 @@ export function registerShortcuts(
         void openPullRequestsBrowser(pi, ctx);
       },
     },
-    {
-      key: Key.ctrl("s"),
-      description: "Open skills picker",
-      handler: (ctx) => {
-        void handleSkillsCommand(pi, "", ctx);
-      },
-    },
   ];
 
   for (const shortcut of shortcuts) {

@@ -8,7 +8,6 @@ import { openBookmarksBrowser } from "../components/bookmarks/overlay";
 import { openOpLogBrowser } from "../components/oplog/overlay";
 import { openPullRequestsBrowser } from "../components/pull-requests/overlay";
 import { openChangesBrowser } from "../components/changes/overlay";
-import { openSkillsPicker } from "../components/skills/overlay";
 
 export function handleSessionStart(
   pi: ExtensionAPI,
@@ -68,13 +67,4 @@ export function handlePullRequestsCommand(
 ): void {
   if (!ctx.hasUI) return;
   void openPullRequestsBrowser(pi, ctx);
-}
-
-export function handleSkillsCommand(
-  pi: ExtensionAPI,
-  args: string,
-  ctx: ExtensionContext,
-): void {
-  if (!ctx.hasUI) return;
-  void openSkillsPicker(pi, ctx, args);
 }

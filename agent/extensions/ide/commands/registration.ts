@@ -12,7 +12,6 @@ import {
   handleChangeCommand,
   handleOplogCommand,
   handlePullRequestsCommand,
-  handleSkillsCommand,
 } from "./handlers";
 
 export function registerCommands(
@@ -74,13 +73,6 @@ export function registerCommands(
     description: "Browse GitHub pull requests with diff preview",
     handler: async (_args, ctx) => {
       void handlePullRequestsCommand(pi, ctx);
-    },
-  });
-
-  pi.registerCommand("skills", {
-    description: "Browse agent skills with frontmatter preview",
-    handler: async (args, ctx) => {
-      void handleSkillsCommand(pi, args, ctx);
     },
   });
 }
