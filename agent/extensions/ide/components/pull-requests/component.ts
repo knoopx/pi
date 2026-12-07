@@ -217,7 +217,7 @@ function loadPrPreview(item: PullRequest, theme: Theme): string[] {
   ];
   if (item.body) mdParts.push(item.body);
   const md = new Markdown(mdParts.join("\n"), 0, 0, createMarkdownTheme(theme));
-  return md.render(100);
+  return [...md.render(100)];
 }
 function buildPrPickerOptions(options: {
   pi: ExtensionAPI;

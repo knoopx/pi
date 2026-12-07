@@ -58,7 +58,7 @@ export function renderSourceRows(options: {
     options;
   if (lines.length === 0) {
     const empty = createEmptyDiffRow(" No preview available", theme);
-    return empty.render(width);
+    return [...empty.render(width)];
   }
   
   

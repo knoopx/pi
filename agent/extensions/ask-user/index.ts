@@ -394,7 +394,7 @@ export class AskComponent extends Container {
       getPreferredModeRows: () => this.getPreferredModeRows(),
       getHelpBudget: (bodyCapacity, renderedHelpRows) =>
         this.getHelpBudget(bodyCapacity, renderedHelpRows),
-      renderHelpText: (w) => this.helpText.render(w),
+      renderHelpText: (w) => [...this.helpText.render(w)],
       buildFullContextLines: (w) => this.buildFullContextLines(w),
       buildPromptLines: (w, fullContextLines) =>
         this.buildPromptLines(w, fullContextLines),
@@ -411,12 +411,12 @@ export class AskComponent extends Container {
   }
 
   private buildQuestionLines(width: number): string[] {
-    return this.questionText.render(width);
+    return [...this.questionText.render(width)];
   }
 
   private buildFullContextLines(width: number): string[] {
     if (!this.contextComponent) return [];
-    return this.contextComponent.render(width);
+    return [...this.contextComponent.render(width)];
   }
 
   private setContextIsCollapsible(value: boolean): void {
@@ -491,7 +491,7 @@ export class AskComponent extends Container {
         );
       }
       return this.limitLines(
-        this.modeContainer.render(width),
+        [...this.modeContainer.render(width)],
         safeBudget,
         width,
         true,

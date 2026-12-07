@@ -51,7 +51,7 @@ export function renderFileChangeRows(options: {
   } = options;
   if (files.length === 0) {
     const empty = createEmptyFileChangeRow(emptyMessage, theme);
-    return empty.render(width);
+    return [...empty.render(width)];
   }
   const visibleCount = height;
   const startIdx = computeFileScrollStart(fileIndex, visibleCount);
