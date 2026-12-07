@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 import type { Theme } from "@earendil-works/pi-coding-agent";
-import type { TUI, Terminal } from "@earendil-works/pi-tui";
+import type { TUI, Terminal, ProgramStatus } from "@earendil-works/pi-tui";
 
 export class TestTerminal implements Terminal {
   private _columns: number;
@@ -42,6 +42,7 @@ export class TestTerminal implements Terminal {
   clearScreen(): void {}
   setTitle(_title: string): void {}
   setProgress(_active: boolean): void {}
+  setProgramStatus(_status: ProgramStatus): void {}
 }
 
 const BG_KEYS = new Set([
