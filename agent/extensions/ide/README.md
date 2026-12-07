@@ -1,6 +1,6 @@
 # IDE Extension
 
-A development environment extension for pi that provides code browsing, Codemapper analysis, jujutsu workflows, and workspace management with split-panel TUI overlays.
+A development environment extension for pi that provides code browsing, Codemapper analysis, and jujutsu workflows with split-panel TUI overlays.
 
 ## Features
 
@@ -11,14 +11,12 @@ A development environment extension for pi that provides code browsing, Codemapp
 - **Operation log** - Browse and restore/undo jujutsu operations
 - **Bookmark workflows** - Fuzzy bookmark picker, create bookmark from input, browse and push bookmarks (`name@remote`)
 - **Move mode for changes** - Reorder mutable changes in the stack (`Ctrl+M`, then `↑/↓`, `Enter`)
-- **Workspace management** - Create isolated jj workspaces and spawn subagents
 - **Pull request browser** - Browse GitHub PRs with diff preview, checkout, approve, and merge
 - **Symbol reference analysis** - Browse callers, callees, types, schema, and dependencies for any symbol via Codemapper
 - **Command palette** - Fuzzy-search slash commands and shortcuts from one overlay
 - **Rich diffs** - Colorized diffs via delta
 - **Quick navigation** - Keyboard shortcuts for fast access
 - **Status footer** - Shows cwd, VCS state, model, API quota, context usage, and session cost
-- **Session fork integration** - Auto-creates jj workspace when using `/fork`
 
 ## Commands
 
@@ -143,35 +141,6 @@ Browse jujutsu operation log with restore and undo capability.
 | `u`   | Undo last operation  |
 | `Esc` | Exit                 |
 
-### `/workspaces`
-
-Review all workspaces and their changes.
-
-![Workspaces](../../../screenshots/workspaces.png)
-
-**Workspaces pane:**
-
-| Key      | Action                 |
-| -------- | ---------------------- |
-| `Tab`    | Switch focus           |
-| `↑/↓`    | Navigate               |
-| `n`      | New workspace + pi     |
-| `a`      | Attach to tmux session |
-| `r`      | Rebase & describe      |
-| `e`      | Open in editor         |
-| `t`      | Open terminal          |
-| `Ctrl+D` | Delete workspace       |
-
-**Files/Changes pane:**
-
-| Key               | Action       |
-| ----------------- | ------------ |
-| `Tab`             | Switch focus |
-| `↑/↓`             | Navigate     |
-| `d`               | Discard file |
-| `Shift+PgUp/PgDn` | Scroll diff  |
-| `Esc`             | Exit         |
-
 ### Symbol References (from `/symbols`)
 
 From the symbols picker, press action keys to open a split-panel overlay showing callers, callees, types, schema, or file dependencies for any symbol. Uses `cm` (Codemapper) for AST-level code analysis.
@@ -217,10 +186,6 @@ Browse GitHub pull requests with diff preview. Uses the `gh` CLI for GitHub API 
 - Merged - merged pull requests
 - All - all pull requests
 
-### `/workspace <task description>`
-
-Create a new jj workspace from the current change and spawn a pi subagent in that workspace.
-
 ## Keyboard Shortcuts
 
 | Shortcut | Action                 |
@@ -228,7 +193,6 @@ Create a new jj workspace from the current change and spawn a pi subagent in tha
 | `Ctrl+P` | Open file picker       |
 | `Ctrl+T` | Open symbol picker     |
 | `Ctrl+B` | Open bookmarks browser |
-| `Ctrl+J` | Open workspaces        |
 | `Ctrl+K` | Open changes           |
 | `Ctrl+O` | Open operation log     |
 | `Ctrl+G` | Open pull requests     |
@@ -268,23 +232,12 @@ The footer fetches quota information from:
 
 Quota is refreshed every 5 minutes and displayed as percentage with color coding (green < 70%, yellow 70-90%, red > 90%).
 
-## Session Fork Integration
-
-When using `/fork` to create a new session, the extension automatically:
-
-1. Creates a new jj workspace branched from the current change
-2. Spawns a pi subagent in the new workspace via tmux
-3. Monitors the workspace for completion
-
-This enables parallel development workflows with isolated version control.
-
 ## Dependencies
 
 - `jj` - Jujutsu version control
 - `gh` - GitHub CLI for pull requests
 - `rg` - Fast file search
 - `cm` - Codemapper for symbol indexing
-- `tmux` - Session management for subagents
 - `$EDITOR` — external editor for opening files
 
 ## Syntax Highlighting

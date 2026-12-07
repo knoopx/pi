@@ -7,9 +7,6 @@ import { openBookmarksBrowser } from "../components/bookmarks/overlay";
 import { openOpLogBrowser } from "../components/oplog/overlay";
 import { openPullRequestsBrowser } from "../components/pull-requests/overlay";
 import { openChangesBrowser } from "../components/changes/overlay";
-import { createWorkspacesComponent } from "../components/workspaces/component";
-import { FULL_OVERLAY_OPTIONS } from "../lib/ui/overlay";
-import { handleSkillsCommand } from "./handlers";
 
 interface ShortcutDef {
   key: KeyId;
@@ -30,24 +27,6 @@ export function registerShortcuts(
       description: "Open bookmarks browser",
       handler: (ctx) => {
         void openBookmarksBrowser(pi, ctx);
-      },
-    },
-    {
-      key: Key.ctrl("j"),
-      description: "Open workspaces review",
-      handler: (ctx) => {
-        void ctx.ui.custom(
-          (tui, theme, keybindings, done) =>
-            createWorkspacesComponent({
-              pi,
-              tui,
-              theme,
-              keybindings,
-              done,
-              ctx,
-            }),
-          FULL_OVERLAY_OPTIONS,
-        );
       },
     },
     {

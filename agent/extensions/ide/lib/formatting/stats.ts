@@ -1,22 +1,3 @@
-import type { AgentWorkspace } from "../../types";
-function buildFileStatParts(stats: {
-  added: number;
-  modified: number;
-  deleted: number;
-}): string[] {
-  const parts: string[] = [];
-  if (stats.added > 0) parts.push(`+${stats.added}`);
-  if (stats.modified > 0) parts.push(`~${stats.modified}`);
-  if (stats.deleted > 0) parts.push(`-${stats.deleted}`);
-  return parts;
-}
-
-export function formatFileStats(ws: AgentWorkspace): string {
-  if (!ws.fileStats) return "";
-  const parts = buildFileStatParts(ws.fileStats);
-  if (parts.length === 0) return "";
-  return `[${parts.join(" ")}]`;
-}
 export function formatRelativeTime(
   dateStr: string,
   referenceDate: Date = new Date(),

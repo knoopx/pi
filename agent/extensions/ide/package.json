@@ -1,7 +1,7 @@
 {
   "name": "ide",
   "version": "1.0.0",
-  "description": "Manage pi subagents in isolated jujutsu workspaces",
+  "description": "Code browsing, Codemapper analysis, and jujutsu workflows for pi",
   "scripts": {
     "lint": "bun ./node_modules/eslint/bin/eslint.js",
     "test": "vitest run --coverage",

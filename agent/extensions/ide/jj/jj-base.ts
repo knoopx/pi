@@ -28,9 +28,3 @@ export function notifyMutation(
     display: true,
   });
 }
-export async function updateStaleWorkspace(
-  pi: ExtensionAPI,
-  cwd?: string,
-): Promise<void> {
-  await pi.exec("jj", ["workspace", "update-stale"], cwd ? { cwd } : undefined);
-}

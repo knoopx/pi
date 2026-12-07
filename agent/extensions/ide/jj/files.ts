@@ -1,6 +1,6 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import type { FileChange } from "../types";
-import { parseStdoutLines, updateStaleWorkspace } from "./jj-base";
+import { parseStdoutLines } from "./jj-base";
 
 function compareConflicted(a: boolean, b: boolean): number {
   if (a === b) return 0;
@@ -56,8 +56,6 @@ export async function getRawDiff(
   changeId: string,
   filePath?: string,
 ): Promise<{ diff: string; files: string[] }> {
-  await updateStaleWorkspace(pi, cwd);
-
   // File paths from loadChangedFiles are always repo-root-relative.
   const execCwd = filePath ? await getRepoRoot(pi, cwd) : cwd;
   const jjArgs = ["diff", "--git", "-r", changeId];

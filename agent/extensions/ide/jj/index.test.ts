@@ -461,22 +461,16 @@ describe("jj module", () => {
   describe("given raw diff requests", () => {
     describe("when getting diff for all files in a change", () => {
       it("then uses the original cwd", async () => {
-        execMock
-          .mockResolvedValueOnce({
-            code: 0,
-            stdout: "",
-            stderr: "",
-          })
-          .mockResolvedValueOnce({
-            code: 0,
-            stdout:
-              "diff --git a/src/file.ts b/src/file.ts\n@@ -1 +1 @@\n-old\n+new\n",
-            stderr: "",
-          });
+        execMock.mockResolvedValueOnce({
+          code: 0,
+          stdout:
+            "diff --git a/src/file.ts b/src/file.ts\n@@ -1 +1 @@\n-old\n+new\n",
+          stderr: "",
+        });
         const result = await getRawDiff(pi, "/repo", "abc123");
 
         expect(execMock).toHaveBeenNthCalledWith(
-          2,
+          1,
           "jj",
           ["diff", "--git", "-r", "abc123"],
           { cwd: "/repo" },
@@ -488,11 +482,6 @@ describe("jj module", () => {
     describe("when getting diff for a specific file from a subdirectory", () => {
       it("then resolves the repo root and uses it as cwd", async () => {
         execMock
-          .mockResolvedValueOnce({
-            code: 0,
-            stdout: "",
-            stderr: "",
-          })
           .mockResolvedValueOnce({
             code: 0,
             stdout: "/repo",
@@ -512,7 +501,7 @@ describe("jj module", () => {
         );
 
         expect(execMock).toHaveBeenNthCalledWith(
-          3,
+          2,
           "jj",
           ["diff", "--git", "-r", "abc123", "src/file.ts"],
           { cwd: "/repo" },
@@ -524,11 +513,6 @@ describe("jj module", () => {
     describe("when workspace root command fails", () => {
       it("then falls back to the original cwd", async () => {
         execMock
-          .mockResolvedValueOnce({
-            code: 0,
-            stdout: "",
-            stderr: "",
-          })
           .mockResolvedValueOnce({
             code: 1,
             stdout: "",
@@ -543,7 +527,7 @@ describe("jj module", () => {
         await getRawDiff(pi, "/repo", "abc123", "file.ts");
 
         expect(execMock).toHaveBeenNthCalledWith(
-          3,
+          2,
           "jj",
           ["diff", "--git", "-r", "abc123", "file.ts"],
           { cwd: "/repo" },
@@ -553,17 +537,11 @@ describe("jj module", () => {
 
     describe("when jj diff fails", () => {
       it("then throws an error with stderr message", async () => {
-        execMock
-          .mockResolvedValueOnce({
-            code: 0,
-            stdout: "",
-            stderr: "",
-          })
-          .mockResolvedValueOnce({
-            code: 1,
-            stdout: "",
-            stderr: "no such file",
-          });
+        execMock.mockResolvedValueOnce({
+          code: 1,
+          stdout: "",
+          stderr: "no such file",
+        });
 
         await expect(getRawDiff(pi, "/repo", "abc123")).rejects.toThrow(
           "Failed to get diff: no such file",

@@ -6,7 +6,7 @@ https://github.com/user-attachments/assets/93b0e756-1f33-4c60-b773-95d3a85ddaed
 
 ## IDE — TUI Development Environment
 
-Full terminal IDE built as a pi extension: file/symbol browsing, jujutsu version control, GitHub pull requests, workspace management, and operation log. Built with overlay TUIs, Shiki syntax highlighting, and keyboard-driven navigation.
+Full terminal IDE built as a pi extension: file/symbol browsing, jujutsu version control, GitHub pull requests, and operation log. Built with overlay TUIs, Shiki syntax highlighting, and keyboard-driven navigation.
 
 ### Search
 
@@ -76,14 +76,6 @@ Fuzzy search and creation dialog for bookmarks. Press `Ctrl+N` from the Bookmark
 
 **Keys:** `↑/↓` navigate · `Type` filter/create · `Enter` select bookmark · `Esc` cancel
 
-### Workspaces
-
-Create isolated jj workspaces and spawn pi subagents via tmux. Rebase, describe, and manage workspace sessions.
-
-![Workspaces](screenshots/workspaces.png)
-
-**Keys:** `Tab` switch focus · `↑/↓` navigate · `n` new workspace + pi · `a` attach to tmux · `r` rebase & describe · `e` open in editor · `t` open terminal · `Ctrl+D` delete · `Esc` exit
-
 ### Pull Requests
 
 Browse GitHub pull requests with diff preview. Uses the `gh` CLI for checkout, approve, and merge operations.
@@ -110,9 +102,7 @@ Browse and restore/undo jujutsu operations.
 | `/bookmarks`             | Browse bookmarks in `name@remote` format          |
 | `/changes`               | Browse mutable jujutsu changes                    |
 | `/oplog`                 | Browse jujutsu operation log                      |
-| `/workspaces`            | Review all workspaces                             |
 | `/pull-requests`         | Browse GitHub PRs with diff preview               |
-| `/workspace <task desc>` | Create jj workspace + spawn subagent              |
 
 ### Keyboard Shortcuts
 
@@ -121,7 +111,6 @@ Browse and restore/undo jujutsu operations.
 | `Ctrl+P` | Open file picker       |
 | `Ctrl+T` | Open symbol picker     |
 | `Ctrl+B` | Open bookmarks browser |
-| `Ctrl+J` | Open workspaces        |
 | `Ctrl+K` | Open changes           |
 | `Ctrl+O` | Open operation log     |
 | `Ctrl+G` | Open pull requests     |

@@ -3,10 +3,6 @@ import type {
   ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
 import {
-  handleWorkspaceCommand,
-  handleWorkspacesCommand,
-} from "../workspace/handlers";
-import {
   handleSymbolsCommand,
   handleBookmarksCommand,
   handleChangeCommand,
@@ -21,21 +17,6 @@ export function registerCommands(
     changeId: string,
   ) => Promise<string | null>,
 ): void {
-  pi.registerCommand("workspace", {
-    description:
-      "Create a jujutsu workspace and spawn a pi subagent (usage: /workspace <task description>)",
-    handler: async (args, ctx) => {
-      void handleWorkspaceCommand(pi, args, ctx);
-    },
-  });
-
-  pi.registerCommand("workspaces", {
-    description: "Review ide workspaces and their diffs",
-    handler: async (_args, ctx) => {
-      void handleWorkspacesCommand(pi, ctx);
-    },
-  });
-
   pi.registerCommand("symbols", {
     description:
       "Browse and pick symbols from the codebase with source preview",

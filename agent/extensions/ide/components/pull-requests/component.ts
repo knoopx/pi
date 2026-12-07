@@ -97,7 +97,7 @@ function makeCheckoutPrAction(
         pi,
         args: ["pr", "checkout", String(item.number)],
         cwd,
-        successMsg: `Checked out PR #${item.number} to current workspace`,
+        successMsg: `Checked out PR #${item.number}`,
         errorMsg: "Checkout failed",
         pickerRef: pickerRef.current,
       });
