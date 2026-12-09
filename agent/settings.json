@@ -1,17 +1,11 @@
 {
-  "lastChangelogVersion": "1.7.0",
+  "lastChangelogVersion": "1.8.0",
   "defaultProvider": "local",
   "theme": "nix-defaults",
   "hideThinkingBlock": false,
   "defaultThinkingLevel": "xhigh",
   "branchSummary": {
     "skipPrompt": true
-  },
-  "guardrails": {
-    "enabled": true
-  },
-  "notification": {
-    "tts": true
   },
   "askUser": {
     "idleTimeoutSeconds": 60,
