@@ -47,5 +47,3 @@ You can mix both across iterations of the same change.
 
 **All commit messages MUST use Conventional Commits format: `type(scope): description`.**
 - Scope is always required. Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `perf`, `build`, `ci`.
-- Use the **conventional-commits** skill for full rules.
-- Use the **sem** skill to understand actual code changes vs cosmetic modifications.

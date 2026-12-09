@@ -6,9 +6,6 @@ Describe jujutsu changes <%= ids %> using Conventional Commits format.
 - File paths in change diffs are relative to the workspace root. The vcs tools auto-detect the repo by walking up from `<%= repoRoot %>`, so no manual path juggling is needed.
 </context>
 
-Use the **conventional-commits** skill for type/scope rules.
-Use the **sem** skill to understand actual code changes vs cosmetic modifications.
-
 <format>
 `<type>(<scope>): <description>`
 
