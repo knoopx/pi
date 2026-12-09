@@ -32,6 +32,7 @@ import { buildKeyboardBindings, getBindingsForPane } from "./keyboard";
 import { createOperations } from "./operations/create";
 import { createDataLoading } from "./loading";
 import { openEditor } from "../../lib/open-editor";
+import { openWithXdgOpen } from "../../lib/open-external";
 
 const REFRESH_INTERVAL_MS = 2000;
 
@@ -219,6 +220,8 @@ class ChangesComponent implements Component, ChangesComponentAPI {
         applyMoveMode: () => void this.operations.applyMoveMode(),
         navigateMove: (direction) => this.navigateMove(direction),
         openEditor: (path) => openEditor(this.tui, this.ctx, path),
+        openExternal: (path) =>
+          void openWithXdgOpen(this.ctx, path, this.notify),
         onInsert: this.onInsert,
         onBookmark: this.onBookmark,
         onFileCmAction: this.onFileCmAction,

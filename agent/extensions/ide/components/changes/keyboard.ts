@@ -23,6 +23,7 @@ export function buildKeyboardBindings(
     applyMoveMode: () => void;
     navigateMove: (direction: "up" | "down") => void;
     openEditor: (path: string) => void;
+    openExternal: (path: string) => void;
     onInsert?: (text: string) => void;
     onBookmark?: (changeId: string) => Promise<string | null>;
     onFileCmAction?: (
@@ -248,6 +249,15 @@ export function buildKeyboardBindings(
       handler: () => {
         const file = state.files[state.selectionState.fileIndex];
         if (file) callbacks.openEditor(file.path);
+      },
+    },
+    {
+      key: "o",
+      label: "open",
+      when: () => state.files[state.selectionState.fileIndex] !== undefined,
+      handler: () => {
+        const file = state.files[state.selectionState.fileIndex];
+        if (file) callbacks.openExternal(file.path);
       },
     },
     {

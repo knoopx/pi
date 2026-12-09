@@ -83,18 +83,19 @@ Browse all mutable jujutsu changes with file/diff preview.
 
 **Files pane:**
 
-| Key               | Action                 |
-| ----------------- | ---------------------- |
-| `Tab`             | Switch focus           |
-| `↑/↓`             | Navigate               |
-| `e`               | Open file in editor    |
-| `d`               | Discard file changes   |
-| `Ctrl+T`          | Inspect file symbols   |
-| `Ctrl+I`          | Insert file path       |
-| `Ctrl+D`          | Show file dependencies |
-| `Ctrl+U`          | Show file used-by      |
-| `Shift+PgUp/PgDn` | Scroll diff            |
-| `Esc`             | Exit                   |
+| Key               | Action                  |
+| ----------------- | ----------------------- |
+| `Tab`             | Switch focus            |
+| `↑/↓`             | Navigate                |
+| `e`               | Open file in editor     |
+| `o`               | Open file with xdg-open |
+| `d`               | Discard file changes    |
+| `Ctrl+T`          | Inspect file symbols    |
+| `Ctrl+I`          | Insert file path        |
+| `Ctrl+D`          | Show file dependencies  |
+| `Ctrl+U`          | Show file used-by       |
+| `Shift+PgUp/PgDn` | Scroll diff             |
+| `Esc`             | Exit                    |
 
 **Move mode** (`Ctrl+M`): reorder changes interactively — `↑/↓` move the target, `Enter` applies, `Esc` cancels.
 
