@@ -91,11 +91,6 @@ def status-error [it] {
     if ($s | describe | str starts-with "string") { ($s in ["pending" "in_progress" "completed"]) == false } else { true }
 }
 
-def agent-error [it] {
-    let a = $it | get agent? | default null
-    if ($a | describe | str starts-with "string") { ($a | str trim | is-empty) } else { true }
-}
-
 def final-report-error [it] {
     let c = (trimmed-content $it)
     if $c == null { false } else { ($c =~ '(?i)^(.*\s)?(compose|write|deliver|prepare|generate|craft|produce)\s+(the\s+)?final\s+(itemized\s+)?(report|response)') }
@@ -154,15 +149,6 @@ def any-status-fail [subtasks: list<any>] {
     ) == false
 }
 
-def any-agent-fail [subtasks: list<any>] {
-    (
-        $subtasks
-        | each {|it| agent-error $it }
-        | where {|b| $b == true }
-        | is-empty
-    ) == false
-}
-
 def first-error [subtasks: list<any>] {
     let dup = (duplicate-content $subtasks)
     let dup_q = (if $dup != null { (json-quote $dup) } else { null })
@@ -177,9 +163,6 @@ def first-error [subtasks: list<any>] {
         )
         (
             if (any-status-fail $subtasks) { "status must be one of: pending, in_progress, completed" } else { null }
-        )
-        (
-            if (any-agent-fail $subtasks) { "agent must be a non-empty string" } else { null }
         )
         (
             if $vcs_q != null { "content names a VCS check (jj/git): " + $vcs_q + " -- VCS operations are the user's domain (protocol-rule vcs-is-user-concern); remove VCS steps from the subtask list" } else { null }
@@ -197,7 +180,7 @@ def counts [subtasks: list<any>] {
 
 def render-items [subtasks: list<any>] {
     ($subtasks | enumerate | each {|r|
-        { index: ($r.index + 1), status: ($r.item.status | into string), agent: ($r.item | get agent? | default ""), content: ($r.item | get content? | default "") }
+        { index: ($r.index + 1), status: ($r.item.status | into string), content: ($r.item | get content? | default "") }
     } | to md)
 }
 
@@ -224,7 +207,7 @@ def not-list-error [raw] {
     if ($raw | is-empty) {
         "missing required parameter 'subtasks'"
     } else {
-        "'subtasks' must be an array of {content, status, agent} items"
+        "'subtasks' must be an array of {content, status} items"
     }
 }
 
@@ -246,15 +229,7 @@ def subtask-title [subtasks: list<any>] {
     if $active == null {
         null
     } else {
-        let agent = (
-            $env
-            | get PI_AGENT_NAME?
-            | default ""
-            | into string
-            | str trim
-        )
-        let content = (
-            $active
+        ($active
             | get content?
             | default ""
             | into string
@@ -262,7 +237,6 @@ def subtask-title [subtasks: list<any>] {
             | str trim
             | str substring 0..19 --grapheme-clusters
         )
-        if ($agent | is-empty) { $content } else { ($agent + ": " + $content) }
     }
 }
 
