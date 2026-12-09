@@ -5,7 +5,7 @@ import { splitFile } from "./split-file";
 import { pushBookmarks, setBookmark, reloadBookmarks } from "./bookmark";
 import { discardFile } from "./restore";
 import { applyMoveMode, navigateMove } from "./move";
-import { describeChanges, inspectChange, splitChange } from "./describe";
+import { describeChanges, splitChange } from "./describe";
 import {
   editChange,
   squashChange,
@@ -124,7 +124,6 @@ export function createOperations(opts: OperationsOptions) {
     navigateMove: () => navigateMove(moveCtx),
     reloadBookmarks: () => reloadBookmarks(bookmarkCtx),
     describeChanges: () => describeChanges(describeCtx),
-    inspectChange: () => inspectChange(describeCtx),
     splitChange: () => void splitChange(describeCtx),
     editChange: () => editChange(mutateCtx),
     squashChange: () => squashChange(mutateCtx),

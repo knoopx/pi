@@ -210,7 +210,6 @@ class ChangesComponent implements Component, ChangesComponentAPI {
         handleRevert: () => void this.operations.revertChange(),
         handleDescribe: () => void this.operations.describeChanges(),
         handleSplit: () => void this.operations.splitChange(),
-        handleInspectChange: () => void this.operations.inspectChange(),
         handleSquash: () => void this.operations.squashChange(),
         handleDrop: () => void this.operations.dropChange(),
         setBookmark: () => void this.operations.setBookmark(),

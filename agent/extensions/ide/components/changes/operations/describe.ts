@@ -46,14 +46,6 @@ export async function describeChanges(ctx: DescribeContext): Promise<void> {
   ctx.pi.sendUserMessage(task);
 }
 
-export function inspectChange(ctx: DescribeContext): void {
-  if (!ctx.state.selectedChange) return;
-  ctx.finish();
-  const tpl = loadTemplate("inspect.txt");
-  const task = render(tpl, { changeId: ctx.state.selectedChange.changeId });
-  ctx.pi.sendUserMessage(task);
-}
-
 export async function splitChange(ctx: DescribeContext): Promise<void> {
   if (!ctx.state.selectedChange) return;
   ctx.finish();

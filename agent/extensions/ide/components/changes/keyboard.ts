@@ -14,7 +14,6 @@ export function buildKeyboardBindings(
     handleRevert: () => void;
     handleDescribe: () => void;
     handleSplit: () => void;
-    handleInspectChange: () => void;
     handleSquash: () => void;
     handleDrop: () => void;
     setBookmark: () => void;
@@ -147,12 +146,6 @@ export function buildKeyboardBindings(
       label: "split",
       when: hasSelection,
       handler: () => void callbacks.handleSplit(),
-    },
-    {
-      key: "i",
-      label: "inspect",
-      when: hasSelection,
-      handler: () => void callbacks.handleInspectChange(),
     },
   ];
 
