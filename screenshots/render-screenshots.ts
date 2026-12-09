@@ -14,7 +14,6 @@ const IDE_SNAPS = join(
   "ide",
   "components",
 );
-const USAGE_SNAPS = join(SCRIPT_DIR, "..", "agent", "extensions", "usage");
 const EXT_SNAPS = join(SCRIPT_DIR, "..", "agent", "extensions");
 const FONT_FAMILY = process.env.FONT_FAMILY || "JetBrainsMono Nerd Font";
 const FREEZE_ARGS: string[] = [
@@ -42,26 +41,9 @@ const FEATURES: Record<string, { snap: string; test: string }> = {
     snap: join(IDE_SNAPS, "changes", "__snapshots__", "renderer.test.ts.snap"),
     test: "then renders left focus indicator when focused on changes",
   },
-  files: {
-    snap: join(IDE_SNAPS, "files", "__snapshots__", "index.test.ts.snap"),
-    test: "renders file rows with mixed extensions and consistent left alignment",
-  },
-  search: {
-    snap: join(IDE_SNAPS, "search", "__snapshots__", "component.test.ts.snap"),
-    test: "renders search with highlighted match text",
-  },
   symbols: {
     snap: join(IDE_SNAPS, "symbols", "__snapshots__", "index.test.ts.snap"),
     test: "after cycle - all filter",
-  },
-  workspaces: {
-    snap: join(
-      IDE_SNAPS,
-      "workspaces",
-      "__snapshots__",
-      "navigation.test.ts.snap",
-    ),
-    test: "then renders default workspace with changes list",
   },
   "move-mode": {
     snap: join(IDE_SNAPS, "changes", "__snapshots__", "move-mode.test.ts.snap"),
@@ -89,60 +71,6 @@ const FEATURES: Record<string, { snap: string; test: string }> = {
     ),
     test: "renders caller symbols with file paths and line numbers",
   },
-  duckduckgo: {
-    snap: join(
-      EXT_SNAPS,
-      "websearch",
-      "duckduckgo",
-      "__snapshots__",
-      "search.test.ts.snap",
-    ),
-    test: "should format search results correctly",
-  },
-  gh: {
-    snap: join(EXT_SNAPS, "gh", "__snapshots__", "snapshot.test.ts.snap"),
-    test: "renders issue with multiple comments",
-  },
-  nix: {
-    snap: join(
-      EXT_SNAPS,
-      "websearch",
-      "nix",
-      "__snapshots__",
-      "packages.test.ts.snap",
-    ),
-    test: "then it should return formatted package results",
-  },
-  npm: {
-    snap: join(
-      EXT_SNAPS,
-      "websearch",
-      "npm",
-      "__snapshots__",
-      "search.test.ts.snap",
-    ),
-    test: "then it should return formatted search results",
-  },
-  pypi: {
-    snap: join(
-      EXT_SNAPS,
-      "websearch",
-      "pypi",
-      "__snapshots__",
-      "search.test.ts.snap",
-    ),
-    test: "then it should return formatted search results",
-  },
-  huggingface: {
-    snap: join(
-      EXT_SNAPS,
-      "websearch",
-      "huggingface",
-      "__snapshots__",
-      "models.test.ts.snap",
-    ),
-    test: "then it should return formatted search results",
-  },
   "reverse-history-search": {
     snap: join(
       EXT_SNAPS,
@@ -152,19 +80,6 @@ const FEATURES: Record<string, { snap: string; test: string }> = {
     ),
     test: "renders history search results with query filter",
   },
-  usage: {
-    snap: join(USAGE_SNAPS, "stats", "__snapshots__", "snapshot.test.ts.snap"),
-    test: "renders usage dashboard with provider data and totals",
-  },
-  "tool-usage": {
-    snap: join(
-      USAGE_SNAPS,
-      "tool-usage",
-      "__snapshots__",
-      "snapshot.test.ts.snap",
-    ),
-    test: "renders tool usage dashboard with per-tool stats",
-  },
   "bookmark-prompt": {
     snap: join(
       IDE_SNAPS,
@@ -173,24 +88,6 @@ const FEATURES: Record<string, { snap: string; test: string }> = {
       "index.test.ts.snap",
     ),
     test: "renders multiple bookmarks with consistent padding",
-  },
-  "turn-stats": {
-    snap: join(
-      EXT_SNAPS,
-      "turn-stats",
-      "__snapshots__",
-      "snapshot.test.ts.snap",
-    ),
-    test: "renders end-of-run aggregate with all fields",
-  },
-  "skill-usage": {
-    snap: join(
-      USAGE_SNAPS,
-      "skill-usage",
-      "__snapshots__",
-      "snapshot.test.ts.snap",
-    ),
-    test: "renders skill usage dashboard with per-skill stats",
   },
 };
 
@@ -221,15 +118,6 @@ function renderToPNG(text: string, output: string): Promise<void> {
     );
     child.on("error", reject);
   });
-}
-
-function findSnapshotExport(
-  exports: Record<string, string>,
-  testName: string,
-): string | null {
-  return Object.keys(exports).find((name) => name.includes(testName))
-    ? undefined
-    : null;
 }
 
 async function renderFeature(
